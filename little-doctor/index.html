@@ -184,8 +184,9 @@ const tools=[
    later(()=>{$('.msg').textContent='Strong heart! ❤️';say('What a strong heart!')},600+8*750)}},
 {id:'xray',e:'🦴',n:'X-ray',c:'#cfe6ff',
  set(){scene.className='xray';scene.innerHTML=`<div class="skel"></div><div class="scan"></div><div class="msg" style="color:#7fffd4">X-ray!</div>
-   <button class="btn" id="camBtn" style="position:absolute;right:12px;bottom:12px;font-size:17px">📷 X-ray a person</button>`;
-   $('#camBtn').onclick=camXray},
+   <button class="btn" id="camBtn" style="position:absolute;right:12px;bottom:12px;font-size:17px">📷 X-ray a person</button>
+   <button class="btn" id="flipBtn" style="position:absolute;left:12px;bottom:12px;font-size:17px;display:none">🔄 Flip camera</button>`;
+   $('#camBtn').onclick=()=>camXray(camFacing);$('#flipBtn').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';camXray(camFacing,true)}},
  run(){stopCam();const fun=Math.random()<.4?pick([{e:'🦆',y:170},{e:'⭐',y:165},{e:'🚗',y:172},{e:'🍕',y:168}]):null;
    const sk=$('.skel');sk.innerHTML=skeleton(fun);sk.classList.remove('show');const sc=$('.scan');sc.classList.remove('go');void sc.offsetWidth;
    say('Hold still... beep boop!');later(()=>{sk.classList.add('show');sc.classList.add('go')},300);
@@ -311,13 +312,13 @@ const tools=[
 ];
 
 /* ---------- camera x-ray (works on your own https site; blocked inside Claude's viewer) ---------- */
-let stream=null;
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=scene.querySelector('video');if(v)v.remove()}
-async function camXray(){
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
-    const v=document.createElement('video');v.className='cam';v.playsInline=true;v.muted=true;v.srcObject=stream;scene.prepend(v);await v.play();
+let stream=null,camFacing='environment';
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=scene.querySelector('video');if(v)v.remove();const f=scene.querySelector('#flipBtn');if(f)f.style.display='none'}
+async function camXray(facing,quiet){stopCam();
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+    const v=document.createElement('video');v.className='cam';if(facing==='user')v.style.transform='scaleX(-1)';$('#flipBtn').style.display='';v.playsInline=true;v.muted=true;v.srcObject=stream;scene.prepend(v);await v.play();
     $('.skel').classList.remove('show');const sc=$('.scan');sc.classList.remove('go');void sc.offsetWidth;sc.classList.add('go');
-    for(let i=0;i<10;i++)tone(i%2?880:660,.09,{type:'square',v:.08,at:i*.26});$('.msg').textContent='X-ray camera!';say('X-ray camera on! I can see your bones!')}
+    for(let i=0;i<10;i++)tone(i%2?880:660,.09,{type:'square',v:.08,at:i*.26});$('.msg').textContent='X-ray camera!';if(!quiet)say('X-ray camera on! I can see your bones!')}
   catch(e){$('.msg').textContent='Camera not allowed here';say('Camera is off. Let’s use the teddy X-ray!');later(()=>{if(cur==='xray')tools[1].run()},1500)}}
 
 /* ---------- navigation ---------- */
