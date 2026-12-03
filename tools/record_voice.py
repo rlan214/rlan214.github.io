@@ -48,6 +48,16 @@ def api(path, data=None):
         return resp.read()
 
 
+def lookup(name):  # voice given by name only -> find it in My Voices
+    vs = json.loads(api("/v1/voices"))["voices"]
+    hit = [v for v in vs if v["name"].lower() == name.lower()] or [v for v in vs if name.lower() in v["name"].lower()]
+    if not hit:
+        sys.exit(f'"{name}" is not in My Voices. Add it in the ElevenLabs app (Voice Library -> Add to My Voices), then re-run.\n'
+                 f'Your voices: {", ".join(sorted(v["name"] for v in vs))}')
+    print(f'Found "{hit[0]["name"]}" -> {hit[0]["voice_id"]}')
+    return hit[0]["voice_id"]
+
+
 todo, need = [], 0
 for pack in VOICES:
     for k, t in PHRASES.items():
@@ -66,6 +76,11 @@ if need:
             sys.exit(f"Not enough credits ({left} left, {need} needed). Nothing recorded.")
     except urllib.error.HTTPError as e:
         print(f"(couldn't read credit balance: HTTP {e.code}; continuing)")
+
+if not DRY:
+    for cfg in VOICES.values():
+        if not cfg.get("voice_id"):
+            cfg["voice_id"] = lookup(cfg["name"])
 
 used = 0
 for pack, cfg in VOICES.items():
