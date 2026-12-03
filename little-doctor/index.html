@@ -128,8 +128,8 @@ function noise(d,o={}){const a=A();if(!a)return;const t=a.currentTime+(o.at||0),
   f.frequency.setValueAtTime(o.f||1000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);const g=a.createGain();
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v||.4,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d+.05)}
-const VP_BASE='/little-doctor/audio/',VOICES=[['ipad','📱','iPad'],['lily','👩','Lily'],['harry','👨','Harry'],['doctor','🩺','Doctor']];
-let vpack=store.get('ldk-voice')||'lily';
+const VP_BASE='/little-doctor/audio/',VOICES=[['doctor','🩺','Doctor'],['ipad','📱','iPad']];
+let vpack=store.get('ldk-voice');if(!VOICES.some(v=>v[0]===vpack))vpack='doctor';
 function vpLoad(){try{if(vpack!=='ipad'&&window.VoicePack){VoicePack.unlock();VoicePack.load(VP_BASE,vpack)}}catch(e){}}
 function stopVoice(){try{speechSynthesis.cancel()}catch(e){}try{window.VoicePack&&VoicePack.stop()}catch(e){}}
 function say(txt){if(!voiceOn)return;if(vpack!=='ipad'&&window.VoicePack){try{if(VoicePack.play(txt,VP_BASE,vpack)!==false)return}catch(e){}}
