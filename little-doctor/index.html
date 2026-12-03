@@ -348,7 +348,12 @@ $('#patBtn').onclick=()=>{A();pk.style.display='flex'};
 pk.onclick=e=>{if(e.target===pk)pk.style.display='none'};
 $('#patBtn').textContent=patId==='photo'?'📷':PATS.find(p=>p.id===patId).e;
 document.addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('gesturestart',e=>e.preventDefault());
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
+let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastEnd<350&&!e.target.closest('button'))e.preventDefault();lastEnd=n},{passive:false});
+/* keep the screen awake while playing */
+let wl=null;const wake=()=>{try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>wl=null)}).catch(()=>{})}catch(e){}};
+document.addEventListener('pointerdown',wake);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 }
 </script>
 </body>
