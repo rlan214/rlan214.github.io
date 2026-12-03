@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lana Lessons">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Best Christmas Pageant Ever · Lana Lessons</title>
+<script src="../shared/seasons.js" data-key="ll_theme" defer></script>
+<script src="../shared/parent-text.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf4e4;--paper2:#f3e7cc;--ink:#1f2f4a;--soft:#5b6b85;--line:#d9c9a3;
+  --coral:#ef6a4c;--coral-d:#c94f33;--teal:#1f9e8f;--gold:#f3b43f;--sky:#cfe6ef;--good:#2fa66a;--bad:#e0503a;--pine:#2c7a4b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:Nunito,system-ui,sans-serif;
+  background-image:radial-gradient(circle at 15% 10%,#fff8e6 0,transparent 40%),radial-gradient(circle at 90% 90%,#f1e2c1 0,transparent 45%);
+  -webkit-user-select:none;user-select:none;overflow-x:hidden}
+.app{max-width:900px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+h1,h2,h3,.btn{font-family:"Baloo 2",Nunito,sans-serif}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header .logo{width:52px;height:52px;flex:none;border-radius:14px;border:3px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+header h1{font-size:27px;margin:0;line-height:1}
+header p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.back{border:0;background:#fff;border-radius:14px;padding:8px 14px;font:800 16px Nunito;color:var(--ink);box-shadow:0 2px 0 var(--line);margin-left:auto;flex:none}
+.hidden{display:none!important}
+.banner{background:var(--pine);color:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px 16px;box-shadow:6px 6px 0 var(--paper2);font-size:17px}
+.banner b{font-family:"Baloo 2";font-size:22px;display:block}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.mode{border:3px solid var(--ink);border-radius:18px;padding:14px;background:#fff;text-align:left;font:inherit;color:inherit;box-shadow:0 5px 0 var(--ink);position:relative;transition:transform .08s}
+.mode:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.mode .ico{font-size:30px;line-height:1}
+.mode b{display:block;font-family:"Baloo 2";font-size:21px;margin-top:4px}
+.mode span{color:var(--soft);font-size:14px}
+.mode .best{position:absolute;top:10px;right:12px;font-size:13px;color:var(--soft);font-weight:800}
+.mode.big{background:#fde5dd}
+.section-title{font-size:20px;margin:20px 2px 6px}
+/* story cards */
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:18px;box-shadow:6px 6px 0 var(--paper2);min-height:300px}
+.card .emo{font-size:58px;text-align:center;line-height:1.1}
+.card h2{font-size:32px;margin:6px 0 2px;text-align:center;line-height:1.1}
+.card .role{text-align:center;margin-bottom:10px}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:2px 10px;font:800 14px Nunito;letter-spacing:.5px}
+.card p{font-size:20px;line-height:1.4;margin:10px 0}
+.key{background:#e1f2ee;border-radius:14px;padding:10px 12px;font-size:18px;margin-top:10px}
+.key b{font-family:"Baloo 2";font-size:15px;display:block}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:6px 14px;font:800 17px "Baloo 2";color:var(--ink)}
+.tabs button.on{background:var(--gold)}
+.navrow{display:flex;gap:10px;margin-top:14px;justify-content:space-between;align-items:center}
+.btn{border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;padding:10px 18px;font-size:19px;font-weight:800;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--coral);color:#fff}
+.btn.say{background:var(--teal);color:#fff}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--coral)}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.bar{flex:1;height:14px;background:#fff;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,var(--teal),#3cc2a6);width:0;transition:width .3s}
+.score{font:800 18px Nunito}
+.qbox{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:16px;box-shadow:6px 6px 0 var(--paper2)}
+.qcat{text-align:center;color:var(--soft);font:800 14px Nunito;text-transform:uppercase;letter-spacing:.6px}
+.prompt{font-family:"Baloo 2";font-weight:800;font-size:25px;text-align:center;margin:4px 0 12px;line-height:1.2}
+.prompt q{color:var(--coral-d)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media (max-width:600px){.choices{grid-template-columns:1fr}}
+.choice{border:3px solid var(--ink);background:var(--paper);border-radius:16px;padding:12px 10px;font:800 19px "Baloo 2";color:var(--ink);box-shadow:0 4px 0 var(--ink);min-height:62px;line-height:1.15}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.choice.right{background:var(--good);color:#fff}
+.choice.wrong{background:var(--bad);color:#fff;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{text-align:center;font:800 18px Nunito;min-height:28px;margin-top:12px;line-height:1.35}
+.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.feedback small{display:block;color:var(--ink);font-weight:600;font-size:16px;margin-top:4px}
+.nextq{display:block;margin:12px auto 0}
+.result{text-align:center}
+.stars{font-size:54px;letter-spacing:6px;margin:6px 0}
+.missed{text-align:left;margin:12px 0;display:grid;gap:8px}
+.missed div{background:#fde5dd;border-radius:12px;padding:8px 12px;font-size:16px}
+.missed b{font-family:"Baloo 2"}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:99;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.dadnote{margin-top:26px;color:var(--soft);font-size:13px;border-top:2px dashed var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">🎄</div>
+    <div><h1 id="title">The Best Christmas Pageant Ever</h1><p id="sub">Practice for the test</p></div>
+    <button class="back" id="backBtn">⌂ Lessons</button>
+  </header>
+
+  <section id="home">
+    <div class="banner"><b>Test prep! 🎄</b>Start with <b style="display:inline;font-size:inherit">Story Cards</b> to review, then try the <b style="display:inline;font-size:inherit">Big Test</b>. You get a star rating at the end.</div>
+    <h3 class="section-title">Review</h3>
+    <div class="modes" id="learnModes"></div>
+    <h3 class="section-title">Practice quizzes</h3>
+    <div class="modes" id="modes"></div>
+    <div class="dadnote" id="dadnote"></div>
+  </section>
+
+  <section id="learn" class="hidden">
+    <div class="tabs" id="tabs"></div>
+    <div class="card" id="card"></div>
+    <div class="navrow">
+      <button class="btn" id="prevBtn">◀</button>
+      <button class="btn say" id="sayBtn">🔊 Read it</button>
+      <button class="btn" id="nextBtn">▶</button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="qtop"><div class="bar"><div id="bar"></div></div><div class="score" id="qscore"></div></div>
+    <div class="qbox">
+      <div class="qcat" id="qcat"></div>
+      <div class="prompt" id="prompt"></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn primary nextq hidden" id="nextQ">Next ▶</button>
+    </div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="qbox result">
+      <h2 id="rTitle" style="font-size:34px;margin:0"></h2>
+      <div class="stars" id="rStars"></div>
+      <div id="rScore" style="font:800 20px Nunito"></div>
+      <div id="rMissedWrap"><p style="color:var(--soft);margin:14px 0 0">Review these:</p><div class="missed" id="rMissed"></div></div>
+      <div class="navrow" style="justify-content:center;gap:12px">
+        <button class="btn primary" id="againBtn">Try again</button>
+        <button class="btn" id="homeBtn2">Menu</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===== Content: built from the play script (Barbara Robinson, Samuel French ed.) ===== */
+const PEOPLE=[
+ {e:"📖",n:"Beth Bradley",r:"Narrator",p:"Beth tells the story. She is Charlie's big sister and is always in the angel choir. At the end she sees the Christmas story in a whole new way.",k:"She tells us the Herdmans were \"the worst kids in the whole history of the world.\""},
+ {e:"👦",n:"Charlie Bradley",r:"Beth's little brother",p:"Leroy Herdman keeps stealing Charlie's lunch dessert. To get back at him, Charlie brags that Sunday school gives out all the dessert you want. That is why the Herdmans come to church!",k:"His favorite thing about church: \"No Herdmans!\" He plays a shepherd and wears his dad's bathrobe."},
+ {e:"👩",n:"Mother (Grace Bradley)",r:"Pageant director",p:"Mrs. Armstrong breaks her leg, so all the church ladies call Grace to run the pageant. When people complain about the Herdmans, she gets determined to make it the best pageant ever, with them in it.",k:"She keeps the pageant going even when Reverend Hopkins wants to cancel it."},
+ {e:"👨",n:"Father (Bob Bradley)",r:"Beth's dad",p:"He doesn't want to go to the pageant because it's always the same. His bathrobe becomes Charlie's shepherd costume.",k:"He keeps asking, \"Does that mean I have to go?\" He tells Beth that Mary and Joseph really were like refugees."},
+ {e:"🦽",n:"Mrs. Armstrong",r:"Usual pageant director",p:"She runs everything at church. She breaks her leg and is stuck in the hospital, but she keeps calling Grace on the phone with instructions.",k:"Her saying: \"There are no small parts, only small actors.\""},
+ {e:"📓",n:"Alice Wendleken",r:"Angel choir · tattletale",p:"Alice is prim and proper. She always played Mary and expected to again. She writes down every bad thing the Herdmans do in a little notebook to report to the grown-ups.",k:"She thinks the Wise Men's ham was stolen, or that the Herdmans must hate ham."},
+ {e:"👑",n:"Imogene Herdman",r:"Plays MARY",p:"Loud, bossy and crafty. She smokes cigars in the church ladies' room while wearing her Mary costume. She gets upset that there was no room for Jesus at the inn.",k:"At the pageant she burps the baby like a real baby, and she CRIES during \"Silent Night.\""},
+ {e:"🧔",n:"Ralph Herdman",r:"Plays JOSEPH",p:"The oldest and biggest Herdman. He wants to go after King Herod.",k:"When Mother reads \"great with child,\" he figures out that it means Mary was pregnant."},
+ {e:"🍖",n:"Leroy, Claude & Ollie",r:"Play the 3 WISE MEN",p:"Leroy steals Charlie's Twinkies at school. The three Wise Men bring a HAM from their family's welfare (charity) food basket instead of gold, frankincense and myrrh.",k:"Leroy says, \"It's a present. You don't take back a present.\""},
+ {e:"⚡",n:"Gladys Herdman",r:"Plays the ANGEL of the Lord",p:"The youngest Herdman: small, fast and mean, and she bites. She thinks the angel is like a comic book superhero (the Mighty Marvo).",k:"She yells \"Shazam!\" and at the pageant shouts, \"Hey! Unto you a child is born!\""},
+ {e:"🚒",n:"Mrs. McCarthy",r:"Church lady",p:"She sees cigar smoke in the ladies' room and calls the fire department. She won't lend her niece's baby to play Jesus.",k:"After the pageant she says it was the best one ever, and that the baby \"was no doll.\""},
+ {e:"⛪",n:"Reverend Hopkins",r:"The minister",p:"After the fire-truck mess, everyone calls him complaining. He asks Grace whether they should cancel the pageant.",k:"His son Elmer always has to play Joseph and is sick of it."},
+ {e:"👶",n:"Mrs. Slocum",r:"Neighbor of the Herdmans",p:"Her baby Eugene was supposed to be baby Jesus, but she wouldn't let Imogene near him. So they use a DOLL for Jesus.",k:"At the end she wishes she had let Eugene be baby Jesus."},
+];
+const STORY=[
+ {e:"😈",n:"The worst kids ever",p:"Beth introduces the six Herdmans: Ralph, Imogene, Leroy, Claude, Ollie and Gladys. They lie, steal, smoke cigars, cuss, and even burned down Fred Shoemaker's old toolshed. Church is the only place safe from them."},
+ {e:"🦽",n:"Mrs. Armstrong breaks her leg",p:"Mrs. Armstrong always runs the Christmas pageant, but she breaks her leg. The church ladies phone each other, and they all say, \"How about Grace?\" So Beth's mother has to direct the pageant."},
+ {e:"🧁",n:"Charlie's big mistake",p:"Leroy steals Charlie's dessert (two Twinkies). Charlie brags that Sunday school has cake, candy, ice cream and all the dessert you want. The very next Sunday, the Herdmans show up."},
+ {e:"🙋",n:"The Herdmans take the main parts",p:"The Herdmans raise their hands for the big parts, and nobody else does. Imogene is Mary, Ralph is Joseph, Leroy, Claude and Ollie are the Wise Men, and Gladys is the Angel of the Lord. The church ladies are horrified."},
+ {e:"📖",n:"They've never heard the story",p:"The Herdmans have never heard the Christmas story, so Mother reads it from the Bible. They ask tons of questions. They're angry there was no room at the inn, they think swaddling clothes means Jesus was tied up, and they want to go after King Herod. Gladys wants to call the play \"Revenge at Bethlehem.\""},
+ {e:"🔥",n:"The disaster rehearsal",p:"There's no real baby for Jesus, so they use a doll. During a break, Imogene smokes cigars in the ladies' room. Mrs. McCarthy sees the smoke and calls the fire department. The only real fire is in the kitchen: the applesauce cake burned!"},
+ {e:"🙅",n:"Cancel it?",p:"Reverend Hopkins asks Grace if they should cancel the pageant. Grace says no. It's going to be the best Christmas pageant ever! On Christmas Eve the church is packed, because everybody wants to see what the Herdmans will do."},
+ {e:"🍖",n:"The pageant",p:"Mary and Joseph look tired and poor, like refugees. Imogene burps the baby. The Wise Men give their own ham. Gladys shouts, \"Hey! Unto you a child is born!\" During \"Silent Night,\" Imogene cries."},
+ {e:"⭐",n:"The best one ever",p:"Everyone agrees it was the best pageant ever. The Herdmans skip the party and don't even take their candy canes. Beth realizes the story is about a real family in trouble, and for Imogene it was full of wonder. It's almost Christmas!"},
+];
+const IDEAS=[
+ {e:"💡",n:"Don't judge people",p:"Everyone expected the Herdmans to ruin the pageant. Instead, they made it the best one ever. People can surprise you."},
+ {e:"🆕",n:"Seeing the story with new eyes",p:"The Herdmans had never heard the Christmas story, so it felt brand new and real to them. That helped everyone else feel it too."},
+ {e:"🏚️",n:"Mary & Joseph were like the Herdmans",p:"Mary and Joseph were poor, far from home, and had nowhere to stay. The Herdmans understood that, because their own family is poor too."},
+ {e:"🎁",n:"Real giving",p:"The ham was the Herdmans' own food, and Beth says it was the only thing they ever gave away. A gift that costs you something means a lot."},
+ {e:"🌟",n:"Imogene changes",p:"Imogene starts out as a bossy bully, but at the end she is crying and full of wonder. She finally gets what Christmas is about."},
+];
+
+/* Questions: a = answer, w = wrong choices, y = why */
+const Q_CHAR=[
+ {q:"Who tells (narrates) the story?",a:"Beth Bradley",w:["Alice Wendleken","Imogene Herdman","Mrs. Armstrong"],y:"Beth is the narrator."},
+ {q:"How many Herdman kids are there?",a:"Six",w:["Four","Five","Eight"],y:"Ralph, Imogene, Leroy, Claude, Ollie and Gladys."},
+ {q:"Who plays MARY in the pageant?",a:"Imogene Herdman",w:["Alice Wendleken","Beth Bradley","Gladys Herdman"],y:"Imogene takes the part of Mary."},
+ {q:"Who plays JOSEPH?",a:"Ralph Herdman",w:["Elmer Hopkins","Charlie Bradley","Leroy Herdman"],y:"Ralph, the oldest Herdman, is Joseph."},
+ {q:"Who plays the ANGEL of the Lord?",a:"Gladys Herdman",w:["Alice Wendleken","Imogene Herdman","Maxine"],y:"Gladys, the youngest Herdman."},
+ {q:"Which three Herdmans are the Wise Men?",a:"Leroy, Claude & Ollie",w:["Ralph, Leroy & Claude","Claude, Ollie & Gladys","Ralph, Ollie & Leroy"],y:"Leroy, Claude and Ollie."},
+ {q:"Who usually directs the pageant?",a:"Mrs. Armstrong",w:["Mrs. McCarthy","Reverend Hopkins","Mrs. Slocum"],y:"Mrs. Armstrong runs it, until she breaks her leg."},
+ {q:"Who ends up directing the pageant this year?",a:"Beth's mother (Grace)",w:["Mrs. Armstrong","Alice's mother","Reverend Hopkins"],y:"All the ladies said \"How about Grace?\""},
+ {q:"Who keeps a notebook of all the bad things the Herdmans do?",a:"Alice Wendleken",w:["Beth Bradley","Maxine","Mrs. Slocum"],y:"Alice writes it all down to tell the grown-ups."},
+ {q:"Who usually got to be Mary before the Herdmans came?",a:"Alice Wendleken",w:["Beth Bradley","Maxine","Doris"],y:"Alice said, \"I know the part.\""},
+ {q:"Who keeps stealing Charlie's dessert?",a:"Leroy Herdman",w:["Ralph Herdman","Claude Herdman","Gladys Herdman"],y:"Leroy took his two Twinkies."},
+ {q:"Who calls the fire department?",a:"Mrs. McCarthy",w:["Mrs. Armstrong","Alice Wendleken","Reverend Hopkins"],y:"She saw cigar smoke in the ladies' room."},
+ {q:"Which Herdman is the youngest, smallest, and bites?",a:"Gladys",w:["Ollie","Imogene","Claude"],y:"Charlie says Gladys is fast and mean, and she bites."},
+ {q:"Who always has to play Joseph because his dad is the minister?",a:"Elmer Hopkins",w:["Charlie Bradley","David","Hobie"],y:"Elmer would even pay Charlie a dollar to be Joseph."},
+ {q:"What part does Charlie play?",a:"A shepherd",w:["A Wise Man","Joseph","An angel"],y:"He wears his dad's bathrobe as a shepherd."},
+];
+const Q_EVENT=[
+ {q:"Why does Mrs. Armstrong not run the pageant this year?",a:"She broke her leg",w:["She moved away","She was mad at the Herdmans","She was on vacation"],y:"She's in the hospital with a broken leg."},
+ {q:"Why do the Herdmans first come to Sunday school?",a:"Charlie said there was free dessert",w:["Their mom made them","They wanted to be in the play","Reverend Hopkins invited them"],y:"Charlie bragged about cake, candy and ice cream."},
+ {q:"What dessert did Leroy steal from Charlie?",a:"Two Twinkies",w:["A cupcake","Chocolate cake","A candy bar"],y:"Two Twinkies."},
+ {q:"How did the Herdmans get the main parts?",a:"They raised their hands and nobody else did",w:["Mrs. Armstrong picked them","They won a contest","They were the best singers"],y:"Mother said they raised their hands and nobody else did."},
+ {q:"What surprised Mother when she started rehearsal?",a:"The Herdmans had never heard the Christmas story",w:["The Herdmans could sing","Alice didn't want to be Mary","The church had no Bible"],y:"So she read it to them from the Bible."},
+ {q:"Imogene is angry that Mary and Joseph…",a:"had no room at the inn",w:["had to walk too far","got too many presents","had too many visitors"],y:"She can't believe nobody made room for Jesus."},
+ {q:"Which bad guy do the Herdmans want to go after?",a:"King Herod",w:["The innkeeper only","Caesar Augustus","The shepherds"],y:"Herod wanted to kill baby Jesus."},
+ {q:"What name does Gladys want to give the play?",a:"Revenge at Bethlehem",w:["Christmas Chaos","The Mighty Marvo","Herdman Christmas"],y:"Beth says they thought it came out of the F.B.I. files!"},
+ {q:"What do they use for baby Jesus in the pageant?",a:"A doll",w:["Mrs. Slocum's baby Eugene","David's little brother","Mrs. McCarthy's grand-niece"],y:"Nobody would lend a real baby."},
+ {q:"What was Imogene doing in the ladies' room during the break?",a:"Smoking cigars",w:["Hiding from Alice","Practicing her lines","Eating cookies"],y:"Still in her Mary costume!"},
+ {q:"When the firemen came, what was the only thing actually burning?",a:"The applesauce cake in the kitchen",w:["The ladies' room","The Christmas tree","The manger"],y:"The church ladies' applesauce cake burned up."},
+ {q:"After the fire trouble, what did Reverend Hopkins want to do?",a:"Cancel the pageant",w:["Ban the Herdmans from church","Find a new director","Move the pageant outside"],y:"Grace said no, it would be the best pageant ever."},
+ {q:"Why was the church packed on Christmas Eve?",a:"Everybody wanted to see what the Herdmans would do",w:["There was free food","Mrs. Armstrong was back","It was snowing"],y:"People came expecting a disaster."},
+ {q:"What gift do the Wise Men bring?",a:"A ham",w:["Gold coins","A box of cookies","Candy canes"],y:"The ham from their own welfare (food) basket."},
+ {q:"Where did the Wise Men's ham come from?",a:"Their family's welfare (food) basket",w:["They stole it","The church kitchen","Mrs. Armstrong"],y:"Beth guesses it, and Mother confirms it at the end."},
+ {q:"What does Imogene do during \"Silent Night\"?",a:"She cries",w:["She runs away","She laughs","She sings loudly"],y:"Alice says, \"Mary's crying.\""},
+ {q:"What do the Herdmans do after the pageant?",a:"Leave without taking any treats",w:["Eat all the cookies","Start a fight","Ask to do it again"],y:"They skipped the party and didn't even take their candy canes."},
+ {q:"What does Gladys shout at the pageant?",a:"Hey! Unto you a child is born!",w:["Merry Christmas everybody!","Revenge at Bethlehem!","Get out of the barn!"],y:"Her big angel line."},
+ {q:"How does Beth say Mary and Joseph looked at the pageant?",a:"Dirty and tired, like refugees",w:["Like a king and queen","Bored","Perfectly dressed"],y:"Dad says they really were a lot like refugees."},
+ {q:"What happens FIRST in the story?",a:"Mrs. Armstrong breaks her leg",w:["The fire department comes","Imogene cries at the pageant","The Wise Men bring a ham"],y:"That's what makes Grace the director."},
+ {q:"What happens LAST?",a:"The family says it's almost Christmas",w:["The rehearsal","Charlie tells Leroy about dessert","The fire trucks come"],y:"The play ends on Christmas Eve, almost midnight."},
+];
+const Q_SAID=[
+ {q:"Who said it? <q>\"No Herdmans!\"</q> (favorite thing about church)",a:"Charlie",w:["Beth","Alice","Father"],y:"Charlie's favorite thing about church."},
+ {q:"Who said it? <q>\"There are no small parts, only small actors.\"</q>",a:"Mrs. Armstrong",w:["Reverend Hopkins","Mother","Alice"],y:"Mrs. Armstrong always says it."},
+ {q:"Who said it? <q>\"Shazam!\"</q>",a:"Gladys",w:["Imogene","Ollie","Charlie"],y:"Gladys thinks the angel is like a superhero."},
+ {q:"Who said it? <q>\"Does that mean I have to go?\"</q>",a:"Father",w:["Charlie","Reverend Hopkins","Ralph"],y:"Dad doesn't want to go to the pageant."},
+ {q:"Who said it? <q>\"I would have named him Bill.\"</q>",a:"Imogene",w:["Gladys","Alice","Ralph"],y:"Imogene wanted to name the baby herself."},
+ {q:"Who said it? <q>\"It's a present. You don't take back a present.\"</q>",a:"Leroy",w:["Ralph","Beth","Mother"],y:"About the ham."},
+ {q:"Who said it? <q>\"Then they must hate ham.\"</q>",a:"Alice",w:["Beth","Mrs. McCarthy","Gladys"],y:"Charlie says the same thing later!"},
+ {q:"Who said it? <q>\"It's going to be the best Christmas pageant we ever had!\"</q>",a:"Mother (Grace)",w:["Mrs. Armstrong","Reverend Hopkins","Beth"],y:"Grace says it when Reverend Hopkins wants to cancel."},
+ {q:"Who said it? <q>\"I'll get us a baby\"</q> (from outside the supermarket)",a:"Imogene",w:["Gladys","Mrs. Slocum","David"],y:"Mother says no way!"},
+ {q:"Who said it? <q>\"Mary's crying.\"</q>",a:"Alice",w:["Beth","Charlie","Maxine"],y:"Alice tells Mrs. Bradley during \"Silent Night.\""},
+];
+const Q_IDEA=[
+ {q:"What is the BIG lesson of the story?",a:"Don't judge people; anyone can show the meaning of Christmas",w:["Always follow the rules","Bad kids never change","Plays should never change"],y:"The \"worst kids\" made it the best pageant."},
+ {q:"Why did the pageant feel so real this time?",a:"The Herdmans acted like it was really happening",w:["They used a real baby","There were real animals","It had new costumes"],y:"They had never heard the story, so it was brand new to them."},
+ {q:"How are the Herdmans like Mary and Joseph?",a:"Both families are poor and have a hard time",w:["Both are rich","Both are royalty","Both live in a barn"],y:"Dad and Beth say Mary and Joseph were like refugees."},
+ {q:"Why is the ham a special gift?",a:"It was their own food, and they gave it away",w:["It was very expensive","It was the biggest ham","Alice gave it to them"],y:"Beth says it was the only thing they ever gave away."},
+ {q:"How does Imogene CHANGE in the story?",a:"From bossy bully to moved and full of wonder",w:["From nice to mean","She doesn't change","From shy to loud"],y:"She cries at the pageant and \"caught on\" to Christmas."},
+ {q:"What does \"There are no small parts, only small actors\" mean?",a:"Every part is important",w:["Short kids stand in front","Only big kids get parts","Small parts are boring"],y:"Mother says even the littlest angel is as important as Mary."},
+ {q:"Why does Mother refuse to cancel the pageant?",a:"She believes the Herdmans deserve a chance",w:["She wanted to be famous","Mrs. Armstrong told her to","She didn't know about the fire"],y:"They raised their hands and nobody else did."},
+ {q:"\"Swaddling clothes\" are…",a:"Cloth wrapped snugly around a baby",w:["Fancy royal robes","Wadded-up dirty clothes","Shepherd costumes"],y:"Claude heard it as \"wadded up clothes\"!"},
+ {q:"A \"manger\" is…",a:"A wooden feeding box for animals",w:["A small hotel","A baby crib","A barn door"],y:"Mary used it as a bed for Jesus."},
+ {q:"An \"inn\" is…",a:"A place to stay the night, like a motel",w:["A church","A barn","A store"],y:"Elmer explains it's like a motel."},
+];
+const ALLQ=[...Q_CHAR.map(x=>({...x,c:"Characters"})),...Q_EVENT.map(x=>({...x,c:"What happened"})),...Q_SAID.map(x=>({...x,c:"Who said it?"})),...Q_IDEA.map(x=>({...x,c:"Big ideas & words"}))];
+
+/* ===== App ===== */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const BEST="pg_best";
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,""));u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let cur="home";
+function show(id){["home","learn","quiz","results"].forEach(s=>$(s).classList.toggle("hidden",s!==id));cur=id;$("backBtn").textContent=id==="home"?"⌂ Lessons":"◀ Menu";scrollTo(0,0)}
+$("backBtn").onclick=()=>{try{speechSynthesis.cancel()}catch(e){};cur==="home"?location.href="./":goHome()};
+$("homeBtn2").onclick=()=>goHome();
+
+const DECKS={story:{t:"Story",items:STORY},people:{t:"Characters",items:PEOPLE},ideas:{t:"Big Ideas",items:IDEAS}};
+const MODES=[
+ {id:"big",ico:"🏆",t:"Big Test",d:"25 mixed questions, like the real test",n:25,from:()=>ALLQ,big:1},
+ {id:"char",ico:"🎭",t:"Characters",d:"Who's who and who played what",from:()=>Q_CHAR.map(x=>({...x,c:"Characters"}))},
+ {id:"event",ico:"🎬",t:"What Happened",d:"The story, start to finish",from:()=>Q_EVENT.map(x=>({...x,c:"What happened"}))},
+ {id:"said",ico:"💬",t:"Who Said It?",d:"Famous lines",from:()=>Q_SAID.map(x=>({...x,c:"Who said it?"}))},
+ {id:"idea",ico:"💡",t:"Big Ideas & Words",d:"Lesson, theme, vocab",from:()=>Q_IDEA.map(x=>({...x,c:"Big ideas & words"}))},
+ {id:"all",ico:"🎄",t:"Everything",d:`All ${ALLQ.length} questions`,from:()=>ALLQ},
+];
+function goHome(){show("home");$("title").textContent="The Best Christmas Pageant Ever";$("sub").textContent="Practice for the test";
+  $("learnModes").innerHTML=[["story","📖","Story Cards","The whole play in 9 cards"],["people","🎭","Character Cards","Who everyone is"],["ideas","💡","Big Ideas","The lesson of the story"]]
+   .map(([k,i,t,d])=>`<button class="mode" data-d="${k}"><div class="ico">${i}</div><b>${t}</b><span>${d}</span></button>`).join("");
+  $("learnModes").querySelectorAll("button").forEach(b=>b.onclick=()=>openDeck(b.dataset.d,0));
+  const best=store.get(BEST,{});
+  $("modes").innerHTML=MODES.map(m=>`<button class="mode${m.big?' big':''}" data-m="${m.id}"><div class="ico">${m.ico}</div><b>${m.t}</b><span>${m.d}</span>${best[m.id]!=null?`<div class="best">Best ${best[m.id]}%</div>`:''}</button>`).join("");
+  $("modes").querySelectorAll("button").forEach(b=>b.onclick=()=>startQuiz(b.dataset.m));
+  $("dadnote").innerHTML="For Dad: built from the play script you sent. Pages 16–19 (picking the parts) and 38–41 (start of the pageant) were missing from the scan, so the questions on those parts use what the rest of the script says.";
+}
+
+let deck="story",di=0;
+function openDeck(d,i){deck=d;di=i;show("learn");$("sub").textContent="Review";
+  $("tabs").innerHTML=Object.entries(DECKS).map(([k,v])=>`<button class="${k===deck?'on':''}" data-d="${k}">${v.t}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>openDeck(b.dataset.d,0));
+  renderCard()}
+function renderCard(){const it=DECKS[deck].items[di];
+  $("card").innerHTML=`<div class="emo">${it.e}</div><h2>${it.n}</h2>${it.r?`<div class="role"><span class="tag">${it.r}</span></div>`:(deck==="story"?`<div class="role"><span class="tag">Part ${di+1} of ${STORY.length}</span></div>`:"")}<p>${it.p}</p>${it.k?`<div class="key"><b>⭐ Remember</b>${it.k}</div>`:""}`;
+  $("dots").innerHTML=DECKS[deck].items.map((_,k)=>`<i class="${k===di?'on':''}"></i>`).join("")}
+$("prevBtn").onclick=()=>{const n=DECKS[deck].items.length;di=(di-1+n)%n;renderCard()};
+$("nextBtn").onclick=()=>{const n=DECKS[deck].items.length;di=(di+1)%n;renderCard()};
+$("sayBtn").onclick=()=>{const it=DECKS[deck].items[di];say(`${it.n}. ${it.r?it.r+". ":""}${it.p} ${it.k||""}`)};
+
+let Q={};
+function startQuiz(id){const m=MODES.find(x=>x.id===id);let list=shuffle(m.from());if(m.n)list=list.slice(0,m.n);
+  Q={mode:id,md:m,list,i:0,right:0,missed:[],t0:Date.now()};show("quiz");$("sub").textContent=m.t;nextQ()}
+function nextQ(){if(Q.i>=Q.list.length)return finish();const it=Q.list[Q.i];
+  $("bar").style.width=(Q.i/Q.list.length*100)+"%";$("qscore").textContent=`${Q.i+1}/${Q.list.length}`;
+  $("qcat").textContent=it.c;$("prompt").innerHTML=it.q;$("feedback").innerHTML="";$("feedback").className="feedback";$("nextQ").classList.add("hidden");
+  const opts=shuffle([it.a,...it.w]);
+  $("choices").innerHTML=opts.map(o=>`<button class="choice">${o}</button>`).join("");
+  $("choices").querySelectorAll(".choice").forEach(b=>b.onclick=()=>pick(b,it))}
+function pick(b,it){const all=$("choices").querySelectorAll(".choice");all.forEach(x=>x.disabled=true);
+  const ok=b.textContent===it.a;
+  all.forEach(x=>{if(x.textContent===it.a)x.classList.add("right")});
+  if(ok){Q.right++;b.classList.add("right");$("feedback").className="feedback good";$("feedback").innerHTML=`✅ Yes!<small>${it.y}</small>`;setTimeout(()=>{Q.i++;nextQ()},1300)}
+  else{b.classList.add("wrong");Q.missed.push(it);$("feedback").className="feedback bad";$("feedback").innerHTML=`Answer: ${it.a}<small>${it.y}</small>`;$("nextQ").classList.remove("hidden")}}
+$("nextQ").onclick=()=>{Q.i++;nextQ()};
+function finish(){const pct=Math.round(Q.right/Q.list.length*100);const stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  const best=store.get(BEST,{});if(best[Q.mode]==null||pct>best[Q.mode]){best[Q.mode]=pct;store.set(BEST,best)}
+  $("rTitle").textContent=stars===3?"Test ready! 🎄":stars===2?"Almost there!":"Keep practicing!";
+  $("rStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("rScore").textContent=`${Q.right} of ${Q.list.length} right (${pct}%)`;
+  $("rMissedWrap").classList.toggle("hidden",!Q.missed.length);
+  $("rMissed").innerHTML=Q.missed.map(m=>`<div>${m.q.replace(/<[^>]+>/g,"")}<br><b>→ ${m.a}</b></div>`).join("");
+  show("results");if(stars===3)confetti();
+  const tm=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  window.ParentText&&ParentText.ready(`Lana finished Best Christmas Pageant Ever: ${Q.md.t}, ${Q.right} of ${Q.list.length} right (${pct}%) ${"★".repeat(stars)} at ${tm}.`+(Q.missed.length?` Missed ${Q.missed.length}.`:""))}
+$("againBtn").onclick=()=>startQuiz(Q.mode);
+function confetti(){const c=["#ef6a4c","#1f9e8f","#f3b43f","#2c7a4b","#e0503a"];for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=c[i%5];d.style.animationDuration=(1.8+Math.random()*1.8)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+goHome();
+</script>
+</body>
+</html>
