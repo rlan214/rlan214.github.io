@@ -33,14 +33,14 @@ header h1{font-size:28px;margin:0;flex:1;font-weight:700;color:var(--teal)}
 #stage{display:none;height:calc(100% - 76px);flex-direction:column;padding:0 14px 14px}
 #scene{flex:1;position:relative;border-radius:30px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 6px rgba(0,0,0,.05)}
 .row{display:flex;gap:12px;padding-top:12px;justify-content:center}
-#again{min-height:84px;font-size:30px;flex:1;max-width:520px;background:var(--teal);color:#fff;border-radius:30px}
+#again,#next{min-height:84px;font-size:28px;flex:1;max-width:340px;border-radius:30px}#next{background:var(--teal);color:#fff}
 .center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4%}
 .bear{height:88%;max-width:60%}
 .big{font-size:clamp(60px,18vw,150px);line-height:1}
 .msg{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:clamp(26px,6vw,44px);font-weight:700;color:var(--teal);pointer-events:none}
 @keyframes beat{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 .beat{animation:beat .45s ease-out;transform-box:fill-box;transform-origin:center}
-.xray{background:#0b2240}
+#scene.xray{background:#0b2240}
 .skel{position:absolute;inset:6% 10%;display:flex;justify-content:center;-webkit-clip-path:inset(0 0 100% 0);clip-path:inset(0 0 100% 0);transition:clip-path 2.6s linear,-webkit-clip-path 2.6s linear}
 .skel.show{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}
 .skel svg{height:100%;filter:drop-shadow(0 0 8px #7fd8ff)}
@@ -108,7 +108,7 @@ video.cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filt
 <main id="home"><div class="grid" id="grid"></div></main>
 <section id="stage">
   <div id="scene"></div>
-  <div class="row"><button class="btn" id="again">▶ Again!</button></div>
+  <div class="row"><button class="btn" id="again">↻ Again</button><button class="btn" id="next">Next ▶</button></div>
 </section>
 <script>
 {
@@ -324,11 +324,13 @@ async function camXray(){
 function clearAll(){T.forEach(clearTimeout);T=[];stopVoice()}
 function open(id){A();clearAll();stopCam();const t=tools.find(x=>x.id===id);cur=id;scene.className='';scene.onpointerdown=null;scene.onpointermove=null;scene.style.background=t.c;
   if(id==='xray')scene.style.background='';t.set();$('#home').style.display='none';$('#stage').style.display='flex';$('#homeBtn').style.display='';$('#title').textContent=t.n;
+  const n=tools[(tools.indexOf(t)+1)%tools.length];$('#next').textContent=`Next ${n.e}`;
   tone(700,.12,{type:'triangle',v:.2});t.run()}
 function home(){clearAll();stopCam();cur=null;$('#stage').style.display='none';$('#home').style.display='';$('#homeBtn').style.display='none';$('#title').textContent='Little Doctor'}
 $('#grid').innerHTML=tools.map(t=>`<button class="tile" data-id="${t.id}" style="background:${t.c}"><span>${t.e}</span>${t.n}</button>`).join('');
 $('#grid').onclick=e=>{const b=e.target.closest('.tile');if(b)open(b.dataset.id)};
 $('#homeBtn').onclick=home;
+$('#next').onclick=()=>{if(!cur)return;const i=tools.findIndex(x=>x.id===cur);open(tools[(i+1)%tools.length].id)};
 $('#again').onclick=()=>{if(!cur)return;clearAll();const t=tools.find(x=>x.id===cur);if(cur==='xray'){stopCam();scene.style.background=''}t.run()};
 $('#voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('#voiceBtn').textContent=voiceOn?'🔊':'🔇';if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();A()};
 /* patient picker */
