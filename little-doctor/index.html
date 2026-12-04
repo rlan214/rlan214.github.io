@@ -74,6 +74,14 @@ video.cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filt
 .pat{height:80%;max-width:58%;display:flex;align-items:center;justify-content:center}
 .pat .emo{font-size:clamp(110px,30vw,260px);line-height:1}
 .pat img{max-height:100%;max-width:100%;border-radius:50%;aspect-ratio:1;object-fit:cover;border:8px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+#snapper{position:fixed;inset:0;background:#000;display:none;z-index:10;flex-direction:column;align-items:center;justify-content:center}
+#snapper video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#snapper .ring{position:absolute;width:min(78vw,62vh);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 9999px rgba(0,0,0,.45);border:6px dashed #fff;pointer-events:none}
+#snapper .cd{position:absolute;font:700 clamp(90px,28vw,200px) Fredoka;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.5);pointer-events:none}
+#snapper .bar{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-around;align-items:center}
+#shutter{width:96px;height:96px;border-radius:50%;border:7px solid #fff;background:#ff5a6e;font-size:40px;cursor:pointer}
+#shutter:active{transform:scale(.9)}
+#snapFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
 #picker{position:fixed;inset:0;background:rgba(29,59,68,.55);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
 #picker .box{background:#fff;border-radius:30px;padding:20px;max-width:560px;width:100%}
 #picker h2{margin:0 0 12px;text-align:center;font-size:28px;color:var(--teal)}
@@ -102,6 +110,8 @@ video.cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filt
   <button class="btn" id="patBtn" aria-label="Pick patient">🧸</button>
   <button class="btn" id="voiceBtn" aria-label="Voice on or off">🔊</button>
 </header>
+<div id="snapper"><video id="snapVid" playsinline muted></video><div class="ring"></div><div class="cd" id="snapCd"></div><div id="snapFlash"></div>
+  <div class="bar"><button class="btn" id="snapX" aria-label="Close">✕</button><button id="shutter" aria-label="Take picture">📸</button><button class="btn" id="snapFlip" aria-label="Flip camera">🔄</button></div></div>
 <div id="picker"><div class="box"><h2>Who’s the patient?</h2><div class="grid" id="pgrid"></div>
   <h2 style="margin-top:18px">Whose voice?</h2><div class="grid" id="vgrid"></div>
   <input type="file" id="photoIn" accept="image/*" style="display:none"></div></div>
@@ -153,10 +163,11 @@ const bear=(extra='')=>`<svg class="bear" viewBox="0 0 200 250">
 const heartPath='M100 178 C70 158 72 132 90 132 C97 132 100 138 100 142 C100 138 103 132 110 132 C128 132 130 158 100 178Z';
 
 /* ---------- patients ---------- */
-const PATS=[{id:'bear',e:'🧸',n:'Teddy'},{id:'dog',e:'🐶',n:'Puppy'},{id:'cat',e:'🐱',n:'Kitty'},{id:'dino',e:'🦖',n:'Dino'},{id:'bunny',e:'🐰',n:'Bunny'},{id:'photo',e:'📷',n:'Photo'}];
+const PATS=[{id:'bear',e:'🧸',n:'Teddy'},{id:'dog',e:'🐶',n:'Puppy'},{id:'cat',e:'🐱',n:'Kitty'},{id:'dino',e:'🦖',n:'Dino'},{id:'bunny',e:'🐰',n:'Bunny'},{id:'snap',e:'📸',n:'Take Photo'},{id:'photo',e:'🖼️',n:'Photos'}];
 let patId=store.get('ldk-pat')||'bear',photo=store.get('ldk-photo');
 if(patId==='photo'&&!photo)patId='bear';
 const patName=()=>patId==='photo'?'you':PATS.find(p=>p.id===patId).n;
+const patEmoji=()=>patId==='photo'?'📷':PATS.find(p=>p.id===patId).e;
 function patient(){if(patId==='bear')return bear();if(patId==='photo')return `<div class="pat"><img src="${photo}" alt=""></div>`;
   return `<div class="pat"><span class="emo">${PATS.find(p=>p.id===patId).e}</span></div>`}
 function shrink(file,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,480/Math.max(i.width,i.height));
@@ -336,10 +347,26 @@ $('#again').onclick=()=>{if(!cur)return;clearAll();const t=tools.find(x=>x.id===
 $('#voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('#voiceBtn').textContent=voiceOn?'🔊':'🔇';if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();A()};
 /* patient picker */
 const pk=$('#picker');
-function setPat(id){patId=id;store.set('ldk-pat',id);$('#patBtn').textContent=id==='photo'?'📷':PATS.find(p=>p.id===id).e;pk.style.display='none';
+function setPat(id){patId=id;store.set('ldk-pat',id);$('#patBtn').textContent=patEmoji();pk.style.display='none';
   tone(880,.15,{type:'triangle',v:.2});say(id==='photo'?'Hello, patient!':`Hello, ${patName()}!`);if(cur)open(cur)}
 $('#pgrid').innerHTML=PATS.map(p=>`<button class="tile" data-p="${p.id}" style="background:#e8f7f4"><span>${p.e}</span>${p.n}</button>`).join('');
-$('#pgrid').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;A();if(b.dataset.p==='photo')$('#photoIn').click();else setPat(b.dataset.p)};
+$('#pgrid').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;A();const id=b.dataset.p;if(id==='photo')$('#photoIn').click();else if(id==='snap')openSnap();else setPat(id)};
+/* take a picture of the patient with the camera */
+let snapStream=null,snapFacing='user',snapBusy=false;const sv=$('#snapVid');
+function closeSnap(){if(snapStream){snapStream.getTracks().forEach(t=>t.stop());snapStream=null}sv.srcObject=null;$('#snapper').style.display='none';$('#snapCd').textContent='';snapBusy=false}
+async function openSnap(){pk.style.display='none';stopCam();if(snapStream){snapStream.getTracks().forEach(t=>t.stop());snapStream=null}
+  try{snapStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:snapFacing,width:{ideal:1280}},audio:false});
+    sv.srcObject=snapStream;sv.style.transform=snapFacing==='user'?'scaleX(-1)':'';$('#snapper').style.display='flex';await sv.play()}
+  catch(err){closeSnap();$('#photoIn').click()}}
+$('#snapX').onclick=closeSnap;
+$('#snapFlip').onclick=()=>{snapFacing=snapFacing==='user'?'environment':'user';openSnap()};
+$('#shutter').onclick=()=>{if(snapBusy||!snapStream)return;snapBusy=true;A();const cd=$('#snapCd');
+  [3,2,1].forEach((n,i)=>setTimeout(()=>{cd.textContent=n;tone(660,.15,{type:'triangle',v:.25})},i*700));
+  setTimeout(()=>{cd.textContent='Cheese!';noise(.08,{f:3000,v:.5,q:.5});noise(.12,{f:1200,v:.4,at:.08,q:.5});
+    const w=sv.videoWidth,h=sv.videoHeight,sz=Math.min(w,h),c=document.createElement('canvas');c.width=c.height=480;const g=c.getContext('2d');
+    if(snapFacing==='user'){g.translate(480,0);g.scale(-1,1)}g.drawImage(sv,(w-sz)/2,(h-sz)/2,sz,sz,0,0,480,480);
+    const fl=$('#snapFlash');fl.style.transition='none';fl.style.opacity=1;void fl.offsetWidth;fl.style.transition='opacity .4s';fl.style.opacity=0;
+    photo=c.toDataURL('image/jpeg',.82);store.set('ldk-photo',photo);setTimeout(()=>{closeSnap();setPat('photo')},500)},2100)};
 $('#photoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;shrink(f,url=>{photo=url;store.set('ldk-photo',url);setPat('photo')});e.target.value=''};
 const drawV=()=>$('#vgrid').innerHTML=VOICES.map(([id,e,n])=>`<button class="tile" data-v="${id}" style="background:${id===vpack?'#ffe08a':'#e8f7f4'}"><span>${e}</span>${n}</button>`).join('');
 drawV();
@@ -347,7 +374,7 @@ $('#vgrid').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;vpack=b.d
   setTimeout(()=>say('Open wide... and say ahhhh!'),vpack==='ipad'?0:700)};
 $('#patBtn').onclick=()=>{A();pk.style.display='flex'};
 pk.onclick=e=>{if(e.target===pk)pk.style.display='none'};
-$('#patBtn').textContent=patId==='photo'?'📷':PATS.find(p=>p.id===patId).e;
+$('#patBtn').textContent=patEmoji();
 document.addEventListener('contextmenu',e=>e.preventDefault());
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(e.scale&&e.scale!==1))e.preventDefault()},{passive:false});
