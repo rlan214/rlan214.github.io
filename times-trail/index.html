@@ -458,6 +458,11 @@ body.theme-christmas .btn.good,body.theme-christmas .btn.bad,body.theme-christma
 .step.cur{border-color:var(--accent)}
 .step .ok{margin-left:auto;width:22px;height:22px;color:var(--good)}
 .qm{color:var(--muted)}
+.daily.ldiv{background:var(--sun-deep);box-shadow:0 5px 0 #8A5800}
+.daily.ldiv:active{box-shadow:0 2px 0 #8A5800}
+.step .lbl{flex:1;min-width:0;font-size:1.15rem}
+.bubble .got{color:var(--good)}
+@media (min-width:700px){ .step .lbl{font-size:1.55rem} }
 .strat-tools{display:flex;gap:10px}
 .strat-tools .btn{width:auto;flex:1;padding:10px 12px;font-size:.9rem}
 @media (min-width:700px){ .step{font-size:2rem;padding:12px 20px;border-radius:18px} .step .blank{font-size:2rem} .step .ok{width:30px;height:30px} .strat-tools .btn{font-size:1.05rem;padding:14px} }
@@ -641,6 +646,7 @@ function factMapHTML(){
 function makeGenerator(L){
   if (L.kind==='daily'){ const list = buildDaily(); let j = 0; return () => list[Math.min(j++, list.length-1)]; }
   if (L.kind==='exam'){ const list = buildExam(); let j = 0; return () => list[Math.min(j++, list.length-1)]; }
+  if (L.kind==='ldiv'){ let j = 0; return () => { const m = j<4 ? 'guided' : j<7 ? 'hint' : 'solo'; j++; return ldProblem(m); }; }
   if (L.kind==='strat'){ let j = 0; return () => { const m = j<4 ? 'guided' : j<7 ? 'hint' : 'solo'; j++; return stratProblem(m); }; }
   let i = 0, bag = [];
   const draw = () => { if (!bag.length) bag = shuffle([...Array(12)].map((_,k)=>k+1)); return bag.pop(); };
@@ -743,6 +749,51 @@ function stratProblem(mode){
   }
   return {kind:'strat', mode, x, y, r:x*y, name, hint, steps, si:0,
           summary: steps.map(s => `${s.t} = ${s.a}`).join(', then ')};
+}
+
+/* ---------- Long division, in-your-head way (IXL M.9: 2-digit ÷ 1-digit, with remainders) ----------
+   Think in tens first ("5 × 20 = 100, too big, so it's in the 10s"), take that chunk away, finish with a fact, then check.
+   mode: 'guided' (every step) -> 'hint' (quotient + remainder, tens tip shown) -> 'solo' (tip / steps on request). */
+const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine'];
+const times = (n) => n===1 ? 'one time' : (NUMW[n]||n) + ' times';
+function ldProblem(mode){
+  const d = ri(2,9);
+  const D = Math.random() < .7 ? ri(10*d, 99) : ri(Math.max(10, d), 10*d - 1);
+  const Q = Math.floor(D/d), R = D % d;
+  let g, hint, ladder;
+  if (Q >= 10){
+    const T = 10*Math.floor(Q/10), dT = d*T, L = D - dT, u = Math.floor(L/d), du = d*u;
+    ladder = []; for (let t = 10; t <= T+10; t += 10) ladder.push(`${d} × ${t} = ${d*t}${t>T ? ' (too big!)' : ''}`);
+    hint = `Think in tens. ${ladder.join(' · ')}. So the answer is in the ${T}s.`;
+    g = [
+      {t:`Biggest ten that fits (${d} × ?0)`, a:T, alt:T/10, say:`${d} × ${T+10} = ${d*(T+10)} is more than ${D}, so it’s ${T}`},
+      {t:`${d} × ${T}`, a:dT, say:`${d} × ${T} = ${dT}`},
+      {t:`${D} − ${dT} (what’s left)`, a:L, say:`${D} − ${dT} = ${L} left`},
+    ];
+    if (u > 0) g.push(
+      {t:`How many ${d}s fit in ${L}?`, a:u, say:`${d} fits in ${L} ${times(u)}`},
+      {t:`${d} × ${u}`, a:du, say:`${d} × ${u} = ${du}`},
+      {t:`${L} − ${du} (remainder)`, a:R, say:`${L} − ${du} = ${R} left over`, R:true},
+      {t:`Answer: ${T} + ${u}`, a:Q, say:`${T} + ${u} = ${Q}`, Q:true});
+    else g.push(
+      {t:`${L} is less than ${d}, so the remainder is`, a:R, say:`No more ${d}s fit, so ${R} is left over`, R:true},
+      {t:`Answer (just the ${T})`, a:Q, say:`The answer is ${Q}`, Q:true});
+  } else {
+    hint = `${d} × 10 = ${10*d} is already more than ${D}, so the answer is under 10.`;
+    g = [
+      {t:`How many ${d}s fit in ${D}?`, a:Q, say:`${d} fits in ${D} ${times(Q)}`, Q:true},
+      {t:`${d} × ${Q}`, a:d*Q, say:`${d} × ${Q} = ${d*Q}`},
+      {t:`${D} − ${d*Q} (remainder)`, a:R, say:`${D} − ${d*Q} = ${R} left over`, R:true}
+    ];
+  }
+  g.push({t:`Check: ${Q} × ${d} + ${R}`, a:D, say:`${Q} × ${d} + ${R} = ${D}. It matches!`});
+  const solo = [
+    {t:'Answer (top number)', a:Q, say:`${D} ÷ ${d} = ${Q} with ${R} left over`, Q:true},
+    {t:'Remainder (left over)', a:R, say:`${Q} × ${d} = ${Q*d}, and ${D} − ${Q*d} = ${R}`, R:true}
+  ];
+  return {kind:'ld', mode, d, D, Q, R, hint, name:'Think in tens', steps: mode==='guided' ? g : solo, gsteps:g, si:0,
+          label:`${D} ÷ ${d}`, full:`${D} ÷ ${d} = ${Q} R ${R}`,
+          summary:`${hint} ${Q} × ${d} = ${Q*d}, and ${D} − ${Q*d} = ${R} left over`};
 }
 
 function weakFacts(){
@@ -1192,6 +1243,7 @@ function renderHome(scrollToCurrent=true){
       </section>
       <button class="daily" id="daily"><span class="di">${I.mix}</span><span class="dt"><b>Daily Mix</b><small>${S.dailyLast && dayKey(new Date(S.dailyLast))===dayKey() ? 'Done today · go again anytime' : DAILY_N + ' questions picked for you'}</small></span><span class="dm"><b class="num">${masteredCount()}</b><small>of 78 memorized</small></span></button>
       <button class="daily strat" id="strat"><span class="di">${I.bulb}</span><span class="dt"><b>Strategy</b><small>Big problems, broken into easy ones</small></span><span class="dm"><b class="num">${S.stratDone||0}</b><small>lessons done</small></span></button>
+      ${divOn() ? `<button class="daily ldiv" id="ldiv"><span class="di" style="font-size:2rem;font-weight:800">÷</span><span class="dt"><b>Long Division</b><small>Think in tens, then finish it</small></span><span class="dm"><b class="num">${S.ldDone||0}</b><small>lessons done</small></span></button>` : ''}
       <div class="quick">
         <button id="weak" ${weakCount?'':'disabled'}><span class="qi" style="background:var(--bad-soft);color:var(--bad)">${I.target}</span><span><b>Fix mistakes</b><small>${weakCount ? weakCount + (weakCount===1 ? ' fact' : ' facts') : 'None yet'}</small></span></button>
         <button id="all"><span class="qi" style="background:var(--accent-soft);color:var(--accent)">${I.bolt}</span><span><b>Review</b><small>Tables so far</small></span></button>
@@ -1252,6 +1304,7 @@ function renderHome(scrollToCurrent=true){
   scr.querySelector('#exam').appendChild(ex);
   scr.querySelector('#daily').onclick = () => startLesson({id:'daily', kind:'daily', name:'Daily Mix'});
   scr.querySelector('#strat').onclick = () => startLesson({id:'strat', kind:'strat', name:'Strategy'});
+  const ldb = scr.querySelector('#ldiv'); if (ldb) ldb.onclick = () => startLesson({id:'ldiv', kind:'ldiv', name:'Long Division'});
   scr.querySelector('#weak').onclick = () => startLesson({id:'weak',kind:'weak',name:'Fix mistakes'});
   scr.querySelector('#all').onclick = () => startLesson({id:'review',kind:'review',name:'Review'});
   scr.querySelector('#dad').onclick = openReport;
@@ -1287,6 +1340,7 @@ function buildReport(){
     ``,
     `Last 7 days: ${week.length} lesson${week.length===1?'':'s'} on ${days} day${days===1?'':'s'}, about ${mins} min`,
     `First-try accuracy: ${acc===null ? '—' : acc+'%'}`,
+    `Long division lessons: ${S.ldDone||0}`,
     `Facts memorized: ${masteredCount()} of 78 (fast and correct on 3 different days)`,
     `Daily Mix: ${S.dailyLast ? (dayKey(new Date(S.dailyLast))===dayKey() ? 'done today' : 'last done ' + new Date(S.dailyLast).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})) : 'not started yet'}`,
     `Needs practice: ${weak.length ? weak.map(w=>`${w.k} (missed ${w.w})`).join(', ') : 'nothing right now'}`,
@@ -1556,6 +1610,7 @@ function startLesson(L){
     if (due > -1){ q = retries.splice(due,1)[0].q; } else q = gen();
     input = ''; phase = 'answer'; qStart = performance.now();
     if (q.kind==='strat') return renderStrat();
+    if (q.kind==='ld') return renderLD();
     let title, body, extra = '';
     if (q.kind==='skip'){
       title = `Count by ${q.n}s. What comes next?`;
@@ -1623,19 +1678,55 @@ function startLesson(L){
     setBar(false);
     setKeys(onKey);
   }
+  /* ----- Long division: the answer fills in as she works; her steps stay on screen like scratch paper ----- */
+  function renderLD(){
+    const guided = q.mode==='guided', step = q.steps[q.si];
+    q.ans = step.a; q.alt = step.alt;
+    const title = guided ? (q.retry ? 'Let’s walk through that one' : 'Think in tens, step by step')
+      : q.mode==='hint' ? 'Use the tip, then fill in the answer' : 'Work it out in your head';
+    const doneSteps = q.steps.slice(0, q.si);
+    const gotQ = doneSteps.some(s => s.Q), gotR = doneSteps.some(s => s.R);
+    const slot = (have, v, cur) => have ? `<span class="got">${v}</span>` : cur ? blankHTML() : '<span class="qm">?</span>';
+    const body = `<div class="bubble num" id="bubble"><span>${q.D}</span><span class="op">÷</span><span>${q.d}</span><span class="op">=</span>${slot(gotQ, q.Q, !guided && step.Q)}<span class="op">R</span>${slot(gotR, q.R, !guided && step.R)}</div>`;
+    let extra = '';
+    if (guided || q.mode==='hint' || q.showHint) extra += `<div class="helper"><b>${esc(q.name)}</b><span>${esc(q.hint)}</span></div>`;
+    if (guided){
+      extra += '<div class="steps">' + doneSteps.slice(-3).map(s => `<div class="step done num"><span class="lbl">${esc(s.say)}</span><span class="ok">${I.check}</span></div>`).join('')
+        + `<div class="step cur num"><span class="lbl">${esc(step.t)} =</span>${blankHTML()}</div></div>`;
+    } else {
+      extra += `<div class="steps"><div class="step cur num"><span class="lbl">${esc(step.t)}</span></div></div>`;
+      extra += `<div class="strat-tools">${q.showHint || q.mode==='hint' ? '' : '<button class="btn ghost" id="hintb">Hint</button>'}<button class="btn ghost" id="stepsb">Show steps</button></div>`;
+    }
+    stage.innerHTML = `<div><div class="combo">${combo>=3?combo+' in a row':''}</div><h2 class="kicker">${title}</h2></div>
+      <div class="prompt-row">${pip(combo>=3?'wow':'happy')}${body}</div>${extra}<div id="ans" class="keypad"></div>`;
+    const hb = stage.querySelector('#hintb'); if (hb) hb.onclick = () => { sfx.tap(); q.showHint = true; renderLD(); };
+    const sb = stage.querySelector('#stepsb'); if (sb) sb.onclick = () => { sfx.tap(); q.mode = 'guided'; q.steps = q.gsteps; q.si = 0; q.helped = true; input = ''; renderLD(); };
+    const ans = stage.querySelector('#ans');
+    [1,2,3,4,5,6,7,8,9,'C',0,'⌫'].forEach(k => {
+      const b = $(`<button class="key num" data-k="${k}" aria-label="${k==='⌫'?'Delete':k==='C'?'Clear':k}">${k==='⌫'?I.back:k}</button>`);
+      b.onclick = () => press(k); ans.appendChild(b);
+    });
+    foot.className = 'lesson-foot';
+    foot.innerHTML = `<button class="btn" id="check" disabled>Check</button>`;
+    foot.querySelector('#check').onclick = check;
+    refreshBlank();
+    setBar(false);
+    setKeys(onKey);
+  }
   function queueStratRetry(){
     if (q.queued) return;
     q.queued = true;
-    retries.push({q: Object.assign({}, q, {mode:'guided', si:0, retry:true, showHint:false, helped:false}), due: answered + 2});
+    retries.push({q: Object.assign({}, q, {mode:'guided', steps: q.gsteps || q.steps, si:0, retry:true, showHint:false, helped:false, queued:false}), due: answered + 2});
   }
   function checkStrat(ok){
     answered++;
-    const guided = q.mode==='guided', last = !guided || q.si === q.steps.length-1;
-    const label = `${q.x} × ${q.y}`, full = `${label} = ${q.r}`;
+    const guided = q.mode==='guided', ld = q.kind==='ld', stepped = guided || ld, last = !stepped || q.si === q.steps.length-1;
+    const rr = ld ? renderLD : renderStrat;
+    const label = q.label || `${q.x} × ${q.y}`, full = q.full || `${label} = ${q.r}`;
     if (ok && !last){              // a middle step: tick it and move on
       sfx.good();
       const row = stage.querySelector('.step.cur'); if (row) row.classList.add('pop');
-      setTimeout(() => { q.si++; input = ''; phase = 'answer'; renderStrat(); }, 450);
+      setTimeout(() => { q.si++; input = ''; phase = 'answer'; rr(); }, 450);
       return;
     }
     let go;
@@ -1658,13 +1749,13 @@ function startLesson(L){
       sfx.bad();
       (stage.querySelector('.step.cur') || stage.querySelector('#bubble')).classList.add('shake');
       const m = stage.querySelector('.mascot'); if (m) m.outerHTML = pip('sad');
-      const s = guided ? q.steps[q.si] : null;
+      const s = stepped ? q.steps[q.si] : null;
       const head = `${TH() ? TH().wrong : 'Not quite'}${lost?` · −${lost}`:''}`;
-      const line = guided ? `${s.t} = ${s.a}` : `Answer: ${full}`;
-      const how = guided ? (last ? 'That finishes it. You’ll get another one like it soon.' : 'Fill that in and keep going.') : q.summary + '.';
+      const line = ld ? s.say : guided ? `${s.t} = ${s.a}` : `Answer: ${full}`;
+      const how = stepped ? (last ? (ld ? `${full}. You’ll get another one like it soon.` : 'That finishes it. You’ll get another one like it soon.') : 'Fill that in and keep going.') : q.summary + '.';
       foot.className = 'lesson-foot bad';
       foot.innerHTML = `<div class="fb"><div class="badge">${I.x}</div><div><h4>${head}</h4><p class="num">${line}</p><p class="how">${esc(how)}</p></div></div><button class="btn bad" id="go">Got it</button>`;
-      go = (guided && !last) ? () => { q.si++; input = ''; phase = 'answer'; renderStrat(); } : next;
+      go = (stepped && !last) ? () => { q.si++; input = ''; phase = 'answer'; rr(); } : next;
     }
     setBar(!ok);
     const btn = foot.querySelector('#go');
@@ -1693,8 +1784,8 @@ function startLesson(L){
   function check(){
     if (phase!=='answer' || input==='') return;
     phase = 'feedback';
-    const ok = Number(input)===q.ans;
-    if (q.kind==='strat') return checkStrat(ok);
+    const ok = Number(input)===q.ans || (q.alt!==undefined && Number(input)===q.alt);
+    if (q.kind==='strat' || q.kind==='ld') return checkStrat(ok);
     const k = factKey(q.f), rec = S.facts[k] || {c:0,w:0};
     if (q.kind==='fact'){
       const ms = performance.now() - qStart, today = dayKey();
@@ -1777,6 +1868,7 @@ function startLesson(L){
     }
     if (L.unit) S.done[L.id] = true;
     if (L.kind==='strat') S.stratDone = (S.stratDone||0) + 1;
+    if (L.kind==='ldiv') S.ldDone = (S.ldDone||0) + 1;
     const label = L.unit ? `${L.unit}s ${L.name}` : L.name;
     S.log.push({t:Date.now(), label, acc:accuracy, wrong:wrongs, secs});
     if (S.log.length > 200) S.log = S.log.slice(-200);
