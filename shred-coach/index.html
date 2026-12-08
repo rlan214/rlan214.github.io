@@ -90,6 +90,8 @@ input[type=number],input[type=time],input[type=date],select{background:var(--sun
 .ex{padding:0;overflow:hidden}
 .exh{display:flex;gap:12px;padding:14px;cursor:pointer;align-items:flex-start}
 .exn{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;padding-top:3px;min-width:22px}
+.exh h3{font-size:16px;letter-spacing:.01em;line-height:1.2}
+.finish{width:100%;margin-top:14px;padding:14px;font-size:16px}
 .exh .meta{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:2px}
 .exb{border-top:1px solid var(--line);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
 .sets{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center}
@@ -579,12 +581,12 @@ const EXTRA = {
  abs1:{name:"Abs · Day 1",circuit:1,ex:[X("Weighted Crunch",3,"8-15",SS,0,"C1"),X("Reverse Crunch",3,"8-15",90,0,"C2")]},
  abs2:{name:"Abs · Day 2",circuit:1,ex:[X("Hanging Leg Raise",3,"8-15",SS,0,"C1"),X("Cable Crunch",3,"8-15",90,0,"C2")]},
  shoulder:{name:"Shoulder warm-up (daily)",ex:[X("Arm Circles",1,"5",15,"5 forward, 5 backward."),X("Band Over-and-Backs",1,"5",15,"Light band, wide grip, straight arms up over your head and back down."),X("Band Pull-Aparts",2,"10-15",30,"Arms straight in front, pull the band to your chest by squeezing your shoulder blades."),X("Band External Rotations",2,"10/side",30,"Elbow pinned to your side with a towel under it, rotate out. Light band."),X("Band Internal Rotations",1,"10/side",30,"Band anchored to the side, elbow pinned, rotate in across your stomach. Light."),X("Wall Slides",1,"10",30,"Back and arms flat on the wall, slide up and down without your low back arching.")]},
- shoulder3:{name:"Shoulder strength (3×/wk)",ex:[X("Side-Lying Dumbbell External Rotation",3,"12-20/side",45,"Towel under the elbow, 2-5 lb, rotate up slowly. Mild ache ≤3/10 that's gone by tomorrow is OK; sharp pain = stop."),X("Band Internal Rotation (strength)",3,"12-20/side",45,"Cable or band at elbow height, arm at your side, rotate in."),X("Rope Face Pulls (light)",3,"12-20",45,"Cable with rope at face height, finish with hands rotated back. Light, slow."),X("Prone Y Raise",2,"12-20",45,"Chest down on the incline bench, 2-5 lb, thumbs up, raise into a Y."),X("Prone T Raise",2,"12-20",45,"Chest down on the incline bench, 2-5 lb, arms straight out to the sides."),X("Thumbs-Up Scaption",2,"12-20",45,"Arms ~30° in front of your body, thumbs up, only to shoulder height. Never thumbs-down (empty can)."),X("Push-Up Plus",2,"12-20",45,"At the top, push further so your shoulder blades spread apart. Knees down is fine.")]},
+ shoulder3:{name:"Shoulder strength",ex:[X("Side-Lying Dumbbell External Rotation",3,"12-20/side",45,"Towel under the elbow, 2-5 lb, rotate up slowly. Mild ache ≤3/10 that's gone by tomorrow is OK; sharp pain = stop."),X("Band Internal Rotation (strength)",3,"12-20/side",45,"Cable or band at elbow height, arm at your side, rotate in."),X("Rope Face Pulls (light)",3,"12-20",45,"Cable with rope at face height, finish with hands rotated back. Light, slow."),X("Prone Y Raise",2,"12-20",45,"Chest down on the incline bench, 2-5 lb, thumbs up, raise into a Y."),X("Prone T Raise",2,"12-20",45,"Chest down on the incline bench, 2-5 lb, arms straight out to the sides."),X("Thumbs-Up Scaption",2,"12-20",45,"Arms ~30° in front of your body, thumbs up, only to shoulder height. Never thumbs-down (empty can)."),X("Push-Up Plus",2,"12-20",45,"At the top, push further so your shoulder blades spread apart. Knees down is fine.")]},
  prehab:{name:"Prehab (5 min)",ex:[X("(Weighted) Prone Arm Circles",2,"10-15",45),X("Wall Slides",2,"10-15",45),X("Banded Hip Abductions",2,"10-15",45,"Mini-band at knees. One set leaning forward, one leaning back."),X("Dead Hang",1,"10-60s",45)]}
 };
 const STRETCH = [["Cat-cow","60 s"],["World's greatest stretch","30 s / side"],["Deep (Asian) squat","30 s hold + 30 s rocking"],["Half-kneeling thoracic rotations","30 s"],["Wall slides","60 s"]];
 const WARM = {
- upper:[["Arm circles","5 each way"],["Band over-and-backs","5"],["Band pull-aparts","10"],["Band external rotations","10 / side"],["Weighted external rotations","10 / side"]],
+ upper:[["Arm circles","5 each way"],["Band over-and-backs","5"],["Band pull-aparts","10"],["Band external rotations","10 / side"],["Weighted external rotations","10 / side"],["Band internal rotations (light)","10 / side"],["Wall slides","10"]],
  lower:[["Forward leg swings","5 / side"],["Side leg swings","5 / side"],["Deep squat hold + rock","30 s"],["Dead bug","5 / side"]]
 };
 const RAMP = [["50% of working weight","8 reps","1 min"],["70%","3-4 reps","1 min"],["90%","1-2 reps","2 min"]];
@@ -787,7 +789,7 @@ function warmType(key){ if(prog()===PROGRAMS[3]) return "both"; return /^L/.test
 function weeksSince(d){ const st=new Date(d+"T00:00"); const n=Math.floor((new Date(TODAY+"T00:00")-st)/864e5); return n<0?1:Math.floor(n/7)+1 }
 function weekNo(){ return weeksSince(settings().start) }
 function isDeload(){ return weekNo()%9===0 }
-function dayPlan(date){ const d=new Date(date+"T00:00").getDay(), p=prog(), sc=schedule(); const w=sc[d]; const extras=["shoulder"]; if([2,4,6].includes(d)) extras.push("shoulder3"); if(p.abs[0]===d) extras.push("abs1"); if(p.abs[1]===d) extras.push("abs2"); if(p.prehab.includes(d)) extras.push("prehab"); return {w,extras} }
+function dayPlan(date){ const d=new Date(date+"T00:00").getDay(), p=prog(), sc=schedule(); const dc=(get("day-"+date).c)||{}; const doneW=Object.keys(dc).filter(k=>dc[k]&&/^w_/.test(k)&&p.keys.includes(k.slice(2))).map(k=>k.slice(2)); const w=doneW[0]||sc[d]; const extras=Object.keys(dc).filter(k=>dc[k]&&/^x_/.test(k)&&EXTRA[k.slice(2)]).map(k=>k.slice(2)); const add=k=>{ if(!extras.includes(k)) extras.push(k) }; if([2,4,6].includes(d)) add("shoulder3"); if(p.abs[0]===d) add("abs1"); if(p.abs[1]===d) add("abs2"); if(p.prehab.includes(d)&&!kneeMode()) add("prehab"); return {w,extras} }
 function dayChecks(date){ const p=dayPlan(date); const L=[]; if(p.w) L.push("w_"+p.w); p.extras.forEach(e=>L.push("x_"+e)); if(!kneeMode()) L.push("steps"); L.push("stretch","cals","protein","logwt","creatine","fishoil","vitd"); return L }
 function dayScore(date){ const r=get("day-"+date); const c=Object.assign({},r.c||{}); if(+r.steps>=8000) c.steps=true; if(r.wt) c.logwt=true; const L=dayChecks(date); return {n:L.filter(k=>c[k]).length,t:L.length,c} }
 function parseReps(r){
@@ -941,9 +943,9 @@ function timelineCard(){
 
 function viewTrain(){
   const s=settings(), p=prog(), plan=dayPlan(TODAY);
-  const keys=[...p.keys,"shoulder","shoulder3","abs1","abs2","prehab","home"];
+  const keys=[...p.keys,"shoulder3","abs1","abs2",...(kneeMode()?[]:["prehab"]),...(p.home?[]:["home"])];
   const wk = keys.includes(ui.wk)? ui.wk : (plan.w || plan.extras[0] || p.keys[0]); ui.wk=wk;
-  const seg=keys.map(k=>`<button type="button" class="${k===wk?"on":""}" data-wk="${k}">${EXTRA[k]?EXTRA[k].name.replace(" (5 min)",""):p.names[k]}</button>`).join("");
+  const seg=keys.map(k=>`<button type="button" class="${k===wk?"on":""}" data-wk="${k}">${EXTRA[k]?({shoulder3:"Shoulder",abs1:"Abs 1",abs2:"Abs 2",prehab:"Prehab",home:"No equipment"}[k]||EXTRA[k].name):p.names[k]}</button>`).join("");
   const w=workout(wk);
   let wu="";
   if(!EXTRA[wk]){
@@ -960,30 +962,35 @@ function viewTrain(){
   if(w.circuit) tips.push("Circuit: one set of each back to back, rest 2 min, 3 rounds. Work up to 3×15, then add weight. Not on back-to-back days.");
   else if(w.home) tips.push("No-equipment routine (from SHRED 1.0), 3-4×/week with a rest day between. Every set 1-3 reps short of failure; if a set goes past 30 reps, move to the harder variation. Supersets: 30-45s between moves.");
   else if(hasSS) tips.push("Supersets (A1/A2…): first move, rest 1 min, second move, rest 1 min, repeat for all sets.");
+  if(wk==="shoulder3") tips.push("Light weights, slow reps. 3×/week with a day between (e.g. Tue/Thu/Sat or whenever you can). Skip any move your PT already gave you that day. Sharp pain = stop.");
   if(w.homeProg==="bands") tips.push("Log the band in the weight box as a number: 1 = lightest. Write your color key once (e.g. 1 yellow, 2 red, 3 black). Top of the range on every set → next band up.");
   if(w.homeProg==="bw") tips.push("Weight box = backpack/extra weight in lb. Leave it blank for plain bodyweight.");
   if(w.homeProg&&s.len&&s.len!=="full") tips.push("30-min superset version paired by Claude from the PDF moves (not an official BWS version). 3 sets each.");
   if(p.noLower&&w.homeProg) tips.push("Knee mode: Lower and Legs days are hidden. Those days are for your PT exercises.");
   if(hasTri) tips.push("Tri-sets (A1/A2/A3): 30s between moves, 1 min after each round.");
   if(hasRP) tips.push("Rest-pause: as many reps as you can, rest 15-20s, go again, until you hit 30 total. Log each mini-set.");
-  const note = tips.map(t=>`<div class="tip">${t}</div>`).join("");
+  const note = (tips.length?`<details class="g"><summary><h3>How this workout works</h3></summary><div class="gb">${tips.map(t=>`<p class="small">${t}</p>`).join("")}</div></details>`:"")+`<p class="small muted" style="margin:2px 0">Tap an exercise to log weight and reps.</p>`;
   const len=s.len||"full";
   const lenSeg = EXTRA[wk]? "" : `<div class="row" style="gap:6px;margin-top:10px"><span class="label">Length</span>${(p.home?[["full","Full (as written)"],["30","30 min supersets"]]:[["full","Full ~60 min"],["30","30 min"],["15","15 min"]]).map(([v,l])=>`<button type="button" class="btn sm ${(p.home&&len==="15"?"30":len)===v?"primary":"ghost"}" data-len="${v}">${l}</button>`).join("")}</div>${len!=="full"&&!p.home?`<p class="small muted">Time-saving version of your ${s.split}-day routine (same for V1-V3). Use it all week or just on busy days.</p>`:""}`;
   const verWk = weeksSince(s.verStart||s.start);
   return `<h2>Workouts</h2>
-  <div class="row between" style="margin-bottom:10px"><span class="small muted">${p.home? p.label+(p.noLower?" · Upper / Push / Pull (Knee mode)":" · 5-day") : p.label+" · Version "+s.ver+" · week "+verWk+" on this version"}</span><button type="button" class="btn sm ghost" data-tab="guide">Change</button></div>
-  <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><span class="label">Equipment</span>${[["","Full home gym"],["bands","Bands"],["db","Dumbbells"],["bw","Bodyweight"]].map(([v,l])=>`<button type="button" class="btn sm ${(homeKey()||"")===v?"primary":"ghost"}" data-home="${v}">${l}</button>`).join("")}</div>
-  ${p.home?"":`<button type="button" class="check ${s.dbMode?"on":""}" data-dbmode="1" style="margin-bottom:10px"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Dumbbell mode</div><div class="s">Swap barbell, cable and machine lifts for their dumbbell alternatives</div></span></button>`}
-  <button type="button" class="check ${s.kneeMode?"on":""}" data-kneemode="1" style="margin-bottom:10px"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Knee mode</div><div class="s">Seated/lying stand-ins for anything that loads the knee or needs you standing. Turn off when you're cleared; your normal program and logs are untouched.</div></span></button>
+  <div class="row between" style="margin-bottom:10px"><button type="button" class="linkbtn" data-more="1" style="all:unset;cursor:pointer;flex:1"><b>You're on:</b> ${[p.home?{bands:"Bands",db:"Dumbbells",bw:"Bodyweight"}[p.home]:"Full home gym · "+s.split+"-day V"+s.ver, p.home?(s.len&&s.len!=="full"?"30 min supersets":"Full length"):({full:"Full ~60 min","30":"30 min","15":"15 min"}[s.len||"full"]), kneeMode()?"Knee mode":"", s.dbMode&&!p.home?"Dumbbell mode":""].filter(Boolean).join(" · ")}</button>${p.home?"":`<button type="button" class="btn sm ghost" data-tab="guide">Version</button>`}</div>
   <div class="seg">${seg}</div>
   ${lenSeg}
   <div class="stack" style="margin-top:12px">
     ${isDeload()?`<div class="banner">Deload week: half the sets, ~20% lighter.</div>`:""}
+    ${!p.home&&verWk>=8&&+s.ver<3?`<div class="banner">Week ${verWk} on V${s.ver}. When you're ready, switch to V${+s.ver+1} (Guide → Version). 8-12 weeks per version.</div>`:""}
     ${w.knee?`<div class="banner">Knee mode: do your PT exercises first (<a href="https://rlan214.github.io/recovery-daily/" target="_blank" rel="noopener">Recovery Daily</a>). Skip anything that hurts or your PT hasn't cleared yet.</div>`:""}
     ${wu}${note}
     ${w.ex.map((e,i)=>exCard(wk,e,i)).join("")}
   </div>
-  <p class="small muted" style="margin-top:16px">Push every set to 1-3 reps short of failure with clean form. First couple of weeks, just find your weights.</p>`;
+  ${(()=>{ const ck=(EXTRA[wk]?"x_":"w_")+wk, done=!!((get("day-"+TODAY).c||{})[ck]); return `<button type="button" class="btn ${done?"ghost":"primary"} finish" data-finish="${wk}">${done?"Done today ✓ · tap to undo":"Finish workout ✓"}</button>` })()}
+  <p class="small muted" style="margin-top:16px">Push every set to 1-3 reps short of failure with clean form. First couple of weeks, just find your weights.</p>
+  <details class="g" id="moreOpts" style="margin-top:12px"${ui.more?" open":""}><summary><h3>More options</h3></summary><div class="gb">
+  <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><span class="label">Equipment</span>${[["","Full home gym"],["bands","Bands"],["db","Dumbbells"],["bw","Bodyweight"]].map(([v,l])=>`<button type="button" class="btn sm ${(homeKey()||"")===v?"primary":"ghost"}" data-home="${v}">${l}</button>`).join("")}</div>
+  ${p.home?"":`<button type="button" class="check ${s.dbMode?"on":""}" data-dbmode="1" style="margin-bottom:10px"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Dumbbell mode</div><div class="s">Swap barbell, cable and machine lifts for their dumbbell alternatives</div></span></button>`}
+  <button type="button" class="check ${s.kneeMode?"on":""}" data-kneemode="1" style="margin-bottom:10px"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Knee mode</div><div class="s">Seated/lying stand-ins for anything that loads the knee or needs you standing. Turn off when you're cleared; your normal program and logs are untouched.</div></span></button>
+  </div></details>`;
 }
 
 function exCard(wk,e,i){
@@ -1178,6 +1185,10 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.swapopen){ ui.swapOpen[t.dataset.swapopen]=!ui.swapOpen[t.dataset.swapopen]; render(); return }
   if(t.dataset.swap){ const s=get("settings"); s.swaps=s.swaps||{}; if(t.dataset.clear) delete s.swaps[t.dataset.swap]; else s.swaps[t.dataset.swap]=t.dataset.alt; put("settings",s); render(); return }
   if(t.dataset.len){ const s=get("settings"); s.len=t.dataset.len; put("settings",s); render(); return }
+  if(t.dataset.more){ ui.more=true; render(); const m=$("#moreOpts"); if(m) m.scrollIntoView({behavior:"smooth"}); return }
+  if(t.dataset.finish){ const wk=t.dataset.finish, ck=(EXTRA[wk]?"x_":"w_")+wk, id="day-"+TODAY, r=get(id); r.c=r.c||{}; r.c[ck]=!r.c[ck]; put(id,r);
+    let n=0; workout(wk).ex.forEach(e=>{ const nm=resolveName(e).name, pr=parseReps(e.r), h=(get("ex-"+slug(nm)+(pr.rp?"-rp":""),{hist:[]}).hist||[]).find(x=>x.d===TODAY); if(h) n+=(h.sets||[]).filter(x=>x&&x[1]!==""&&x[1]!=null).length });
+    render(); toast(r.c[ck]? "Nice. "+n+(n===1?" set":" sets")+" logged · checked off on Today" : "Unchecked"); return }
   if(t.dataset.home!==undefined){ const s=get("settings"); s.home=t.dataset.home; put("settings",s); ui.wk=null; render(); toast(s.home?HOME_PROGS[s.home].label+" on":"Back to your full home-gym program"); return }
   if(t.dataset.kneemode!==undefined){ const s=get("settings"); s.kneeMode=!settings().kneeMode; put("settings",s); render(); toast(s.kneeMode?"Knee mode on":"Knee mode off · back to the full program"); return }
   if(t.dataset.dbmode!==undefined){ const s=get("settings"); s.dbMode=!settings().dbMode; put("settings",s); render(); toast(s.dbMode?"Dumbbell mode on":"Dumbbell mode off"); return }
