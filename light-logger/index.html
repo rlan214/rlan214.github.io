@@ -38,6 +38,7 @@ button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row button{flex:1 1 140px}
+.routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.routes button{font-size:15px;padding:0 6px;border:2px solid transparent}.routes button[aria-checked=true]{border-color:var(--a);color:var(--a);font-weight:600}
 .start{background:var(--a);color:#1a1200;font-weight:600;font-size:18px;min-height:58px}
 .stop{background:#3a3d43}
 section.card{background:var(--card);border-radius:16px;padding:14px;margin-top:16px}
@@ -49,13 +50,16 @@ section.card{background:var(--card);border-radius:16px;padding:14px;margin-top:1
 textarea{width:100%;height:120px;background:#111;color:var(--ink);border:1px solid #333;border-radius:10px;font:12px/1.3 ui-monospace,monospace;margin-top:8px;-webkit-user-select:text;user-select:text}
 </style>
 <div class="top">
-  <div><h1>Light Logger</h1><div class="dim">Tap the moment a light <b>turns</b> green or red.</div></div>
+  <div><h1>Light Logger</h1><div class="dim">Pick the drive, then tap the moment a light <b>turns</b> green or red.</div></div>
   <div class="big" id="clock" style="font-size:34px">--:--:--</div>
 </div>
 <div class="status">
   <span class="pill" id="gps">GPS: off</span>
   <span class="pill" id="drv">No drive running</span>
   <span class="pill" id="wake">Screen lock: on</span>
+</div>
+<div class="routes" id="routes" role="radiogroup" aria-label="Which drive">
+  <button data-r="school">To school</button><button data-r="home-usual">Home · usual</button><button data-r="home-shortcut">Home · shortcut</button>
 </div>
 <div class="row"><button class="start" id="startBtn">Start drive</button><button class="stop" id="stopBtn" disabled>End drive</button></div>
 <div class="lamps">
@@ -106,9 +110,14 @@ function onErr(e){setGps('bad',e.code===1?'GPS blocked: allow Location for Safar
 async function wakeOn(){try{if('wakeLock' in navigator){lock=await navigator.wakeLock.request('screen');$('wake').textContent='Screen stays on';$('wake').className='pill ok';lock.addEventListener('release',()=>{$('wake').textContent='Screen lock: on';$('wake').className='pill warn'})}else{$('wake').textContent='Keep screen on manually';$('wake').className='pill warn'}}catch(e){$('wake').className='pill warn'}}
 document.addEventListener('visibilitychange',()=>{if(cur&&document.visibilityState==='visible')wakeOn()});
 
+let route='school';try{route=localStorage.getItem(KEY+'.route')||'school'}catch(e){}
+const RN={'school':'To school','home-usual':'Home · usual','home-shortcut':'Home · shortcut'};
+function paintRoutes(){for(const b of $('routes').children){b.setAttribute('role','radio');b.setAttribute('aria-checked',b.dataset.r===route)}}
+$('routes').onclick=e=>{const r=e.target.dataset&&e.target.dataset.r;if(!r||cur)return;route=r;try{localStorage.setItem(KEY+'.route',r)}catch(x){}paintRoutes()};
+paintRoutes();
 $('startBtn').onclick=()=>{
   if(!('geolocation' in navigator)){alertBox('No GPS in this browser');return}
-  cur={id:Date.now(),start:Date.now(),day:new Date().toLocaleDateString('en-CA'),dow:new Date().toLocaleDateString('en-US',{weekday:'short'}),taps:[],track:[]};
+  cur={id:Date.now(),start:Date.now(),day:new Date().toLocaleDateString('en-CA'),dow:new Date().toLocaleDateString('en-US',{weekday:'short'}),route,taps:[],track:[]};
   watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:15000});
   wakeOn();
   $('drv').textContent='Drive started '+t2s(cur.start);$('drv').className='pill ok';
@@ -139,21 +148,22 @@ function renderLog(){
   $('log').innerHTML=cur.taps.slice().reverse().map((x,i)=>'<div><span style="color:'+(x.kind==='G'?'var(--g)':'var(--r)')+'">#'+(cur.taps.length-i)+' '+(x.kind==='G'?'Green':'Red')+'</span><span>'+esc(t2s(x.t))+(x.lat==null?' · no GPS':'')+'</span></div>').join('')||'<div class="dim">No taps yet.</div>';
 }
 function renderDrives(){
-  $('drives').innerHTML=drives.length?drives.slice().reverse().map(d=>'<div><span>'+esc(d.dow+' '+d.day)+' · left '+esc(t2s(d.start).slice(0,8))+' · '+d.taps.length+' taps</span><button data-id="'+d.id+'">Delete</button></div>').join(''):'<div class="dim">None yet.</div>';
+  $('drives').innerHTML=drives.length?drives.slice().reverse().map(d=>'<div><span>'+esc(d.dow+' '+d.day)+' · '+esc(RN[d.route||'school']||d.route)+' · left '+esc(t2s(d.start).slice(0,8))+' · '+d.taps.length+' taps</span><button data-id="'+d.id+'">Delete</button></div>').join(''):'<div class="dim">None yet.</div>';
 }
 $('drives').onclick=e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.textContent!=='Sure?'){e.target.textContent='Sure?';return}drives=drives.filter(d=>String(d.id)!==id);save();renderDrives()};
 /* compact export: track rows are [secondsFromStart, lat, lon, mph, accM] */
 const pack=()=>JSON.stringify({app:'light-logger',v:2,exported:new Date().toString(),
-  drives:drives.map(d=>({day:d.day,dow:d.dow,start:new Date(d.start).toString(),startMs:d.start,endMs:d.end,recovered:!!d.recovered,
+  drives:drives.map(d=>({route:d.route||'school',day:d.day,dow:d.dow,start:new Date(d.start).toString(),startMs:d.start,endMs:d.end,recovered:!!d.recovered,
     taps:d.taps.map(x=>[x.kind,+((x.t-d.start)/1000).toFixed(1),x.lat,x.lon,x.spd,x.acc]),
     track:d.track.map(p=>[+((p.t-d.start)/1000).toFixed(1),p.lat,p.lon,p.spd,p.acc])}))});
 $('sendBtn').onclick=async()=>{
   if(!drives.length){$('sendStep').hidden=false;$('sendMsg').textContent='No saved drives yet. Log a few school runs first.';$('chatLink').hidden=true;return}
-  const days=drives.map(d=>d.dow+' '+d.day).join(', ');
-  const prompt='LIGHT LOGGER DATA — school run, home (Niagara Dr, Troy) to Guardian Angels (14 Mile, Clawson): John R south, west on Maple, left onto Rochester south, right onto 14 Mile west.\n'+
+  const days=drives.map(d=>d.dow+' '+d.day+' ('+(d.route||'school')+')').join(', ');
+  const prompt='LIGHT LOGGER DATA. Home is Niagara Dr, Troy; school is Guardian Angels on 14 Mile, Clawson.\n'+
+  'Routes: "school" = home to school via John R south, west on Maple, left onto Rochester south, right onto 14 Mile west. "home-usual" and "home-shortcut" = my two ways home (read the actual paths from the GPS tracks).\n'+
   drives.length+' drives: '+days+'.\n'+
-  'Taps are [kind G/R, seconds after Start, lat, lon, mph, GPS accuracy m]; track rows are [seconds after Start, lat, lon, mph, accuracy m].\n'+
-  'Please: 1) match taps and stops to each signalized intersection on the route, 2) check how consistent each light\'s green/red times are day to day (by clock time and relative to my departure), 3) tell me straight whether we need more days of logging or whether it\'s time to build the timer app, and what the timer would tell me (e.g. best departure time, target speeds).\n\nDATA:\n';
+  'Taps are [kind G/R, seconds after Start, lat, lon, mph, GPS accuracy m]; track rows are [seconds after Start, lat, lon, mph, accuracy m]. Home drives may have no taps (I drive alone and do not tap).\n'+
+  'Please: 1) for the school route, match taps and stops to each signalized intersection and check how consistent each light\'s green/red times are day to day (by clock time and relative to departure); 2) compare home-usual vs home-shortcut: total time, number of stops, time spent stopped, with day/time context so it is a fair comparison; 3) tell me straight: is the shortcut actually faster, do we need more days of data, or is it time to build the timer app, and what would the timer tell me.\n\nDATA:\n';
   const txt=prompt+pack();
   const o=$('out');o.value=txt;
   try{await navigator.clipboard.writeText(txt);o.hidden=true;$('sendMsg').textContent='Copied '+drives.length+' drives. Now open the chat, paste (long-press → Paste), and send.'}
