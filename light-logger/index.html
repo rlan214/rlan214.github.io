@@ -69,9 +69,14 @@ textarea{width:100%;height:120px;background:#111;color:var(--ink);border:1px sol
 
 <section class="card">
   <b>Saved drives</b>
-  <div class="dim">Saved on this phone only. Copy all and paste to Claude after a week or so.</div>
+  <div class="dim">Saved on this phone only. After 5–10 school runs, tap Send to Claude.</div>
   <div class="drives" id="drives"></div>
-  <div class="row" style="margin-top:10px"><button id="copyBtn">Copy all data</button><button id="clearBtn">Delete all</button></div>
+  <div class="row" style="margin-top:10px"><button class="start" id="sendBtn">Send to Claude</button></div>
+  <div id="sendStep" hidden style="margin-top:10px">
+    <div class="dim" id="sendMsg">Copied. Now open the chat and paste (long-press → Paste), then send.</div>
+    <a id="chatLink" href="https://claude.ai/code/session_011PbQL8R1Tb48BkCZ2jhBcR" target="_blank" rel="noopener" style="display:block;margin-top:8px;background:var(--g);color:#04140a;text-align:center;font-weight:600;border-radius:14px;padding:14px;text-decoration:none">Open our Claude chat →</a>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="copyBtn">Copy data only</button><button id="clearBtn">Delete all</button></div>
   <textarea id="out" readonly hidden></textarea>
 </section>
 
@@ -134,11 +139,29 @@ function renderDrives(){
   $('drives').innerHTML=drives.length?drives.slice().reverse().map(d=>'<div><span>'+esc(d.dow+' '+d.day)+' · left '+esc(t2s(d.start).slice(0,8))+' · '+d.taps.length+' taps</span><button data-id="'+d.id+'">Delete</button></div>').join(''):'<div class="dim">None yet.</div>';
 }
 $('drives').onclick=e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.textContent!=='Sure?'){e.target.textContent='Sure?';return}drives=drives.filter(d=>String(d.id)!==id);save();renderDrives()};
+/* compact export: track rows are [secondsFromStart, lat, lon, mph, accM] */
+const pack=()=>JSON.stringify({app:'light-logger',v:2,exported:new Date().toString(),
+  drives:drives.map(d=>({day:d.day,dow:d.dow,start:new Date(d.start).toString(),startMs:d.start,endMs:d.end,recovered:!!d.recovered,
+    taps:d.taps.map(x=>[x.kind,+((x.t-d.start)/1000).toFixed(1),x.lat,x.lon,x.spd,x.acc]),
+    track:d.track.map(p=>[+((p.t-d.start)/1000).toFixed(1),p.lat,p.lon,p.spd,p.acc])}))});
+$('sendBtn').onclick=async()=>{
+  if(!drives.length){$('sendStep').hidden=false;$('sendMsg').textContent='No saved drives yet. Log a few school runs first.';$('chatLink').hidden=true;return}
+  const days=drives.map(d=>d.dow+' '+d.day).join(', ');
+  const prompt='LIGHT LOGGER DATA — school run, home (Niagara Dr, Troy) to Guardian Angels (14 Mile, Clawson): John R south, west on Maple, left onto Rochester south, right onto 14 Mile west.\n'+
+  drives.length+' drives: '+days+'.\n'+
+  'Taps are [kind G/R, seconds after Start, lat, lon, mph, GPS accuracy m]; track rows are [seconds after Start, lat, lon, mph, accuracy m].\n'+
+  'Please: 1) match taps and stops to each signalized intersection on the route, 2) check how consistent each light\'s green/red times are day to day (by clock time and relative to my departure), 3) tell me straight whether we need more days of logging or whether it\'s time to build the timer app, and what the timer would tell me (e.g. best departure time, target speeds).\n\nDATA:\n';
+  const txt=prompt+pack();
+  const o=$('out');o.value=txt;
+  try{await navigator.clipboard.writeText(txt);o.hidden=true;$('sendMsg').textContent='Copied '+drives.length+' drives. Now open the chat, paste (long-press → Paste), and send.'}
+  catch(e){o.hidden=false;o.select();$('sendMsg').textContent='Auto-copy was blocked: select all the text in the box below, copy it, then open the chat and paste.'}
+  $('chatLink').hidden=false;$('sendStep').hidden=false;
+};
 $('copyBtn').onclick=async()=>{
-  const txt=JSON.stringify({app:'light-logger',v:1,exported:new Date().toString(),drives});
+  const txt=pack();
   const o=$('out');o.hidden=false;o.value=txt;
   try{await navigator.clipboard.writeText(txt);$('copyBtn').textContent='Copied ✓'}catch(e){o.select();$('copyBtn').textContent='Select the text below and copy'}
-  setTimeout(()=>$('copyBtn').textContent='Copy all data',3000);
+  setTimeout(()=>$('copyBtn').textContent='Copy data only',3000);
 };
 $('clearBtn').onclick=()=>{if(Date.now()-confirmClear>4000){confirmClear=Date.now();$('clearBtn').textContent='Tap again to delete all';setTimeout(()=>$('clearBtn').textContent='Delete all',4000);return}drives=[];save();renderDrives();$('clearBtn').textContent='Delete all'};
 
