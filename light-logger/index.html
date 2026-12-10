@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Light Logger</title>
+<meta name="claude:search" content="A back-seat traffic light logger. A passenger taps a big green or red button each time a light changes; the page records the exact time and GPS position, plus the car's GPS track for the whole drive. Drives are saved on the phone and copied out as data for later analysis of signal timing.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* VOICE: a tool a 9-year-old can run from the back seat. IDEA: a dashboard warning panel. PICTURE: two huge lamp buttons. COLOUR: asphalt dark, signal green/red/amber. TYPE: Barlow Condensed + Inter. LAYOUT: one column, buttons fill the screen. */
+:root{color-scheme:dark;--bg:#16181b;--card:#22252a;--ink:#f2f2ee;--dim:#9aa0a6;--g:#19c25a;--r:#e5322d;--a:#f2b01e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;padding:max(env(safe-area-inset-top),12px) 14px max(env(safe-area-inset-bottom),16px);-webkit-user-select:none;user-select:none}
+h1,.big{font-family:"Barlow Condensed",system-ui,sans-serif}
+h1{font-size:30px;margin:4px 0 2px;line-height:1.05}
+.dim{color:var(--dim);font-size:14px}
+button{font:inherit;border:0;border-radius:14px;min-height:48px;padding:0 16px;color:var(--ink);background:var(--card);cursor:pointer}
+button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.status{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pill{background:var(--card);border-radius:99px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.pill.ok{color:var(--g)}.pill.bad{color:var(--r)}.pill.warn{color:var(--a)}
+.lamps{display:grid;grid-template-columns:1fr;gap:14px;margin:12px 0}
+.lamp{min-height:30vh;border-radius:26px;font-size:clamp(44px,12vw,72px);font-family:"Barlow Condensed",system-ui,sans-serif;font-weight:700;letter-spacing:.02em;box-shadow:inset 0 -10px 0 rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.35);transition:transform .08s}
+.lamp:active{transform:scale(.97)}
+.lamp.g{background:radial-gradient(circle at 50% 35%,#4cf08a,var(--g) 55%,#0d7a37)}
+.lamp.r{background:radial-gradient(circle at 50% 35%,#ff7a6f,var(--r) 55%,#8c1512)}
+.lamp:disabled{filter:grayscale(1) brightness(.45)}
+.flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1 1 140px}
+.start{background:var(--a);color:#1a1200;font-weight:600;font-size:18px;min-height:58px}
+.stop{background:#3a3d43}
+section.card{background:var(--card);border-radius:16px;padding:14px;margin-top:16px}
+.log{max-height:200px;overflow:auto;font-size:14px;margin-top:8px}
+.log div{padding:4px 0;border-bottom:1px solid #30343a;display:flex;justify-content:space-between;gap:8px}
+.log div span:last-child{white-space:nowrap;color:var(--dim)}
+.drives div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #30343a}
+.drives button{min-height:40px;padding:0 12px;background:#33373d;font-size:14px}
+textarea{width:100%;height:120px;background:#111;color:var(--ink);border:1px solid #333;border-radius:10px;font:12px/1.3 ui-monospace,monospace;margin-top:8px;-webkit-user-select:text;user-select:text}
+</style>
+<div class="top">
+  <div><h1>Light Logger</h1><div class="dim">Tap the moment a light <b>turns</b> green or red.</div></div>
+  <div class="big" id="clock" style="font-size:34px">--:--:--</div>
+</div>
+<div class="status">
+  <span class="pill" id="gps">GPS: off</span>
+  <span class="pill" id="drv">No drive running</span>
+  <span class="pill" id="wake">Screen lock: on</span>
+</div>
+<div class="row"><button class="start" id="startBtn">Start drive</button><button class="stop" id="stopBtn" disabled>End drive</button></div>
+<div class="lamps">
+  <button class="lamp g" id="gBtn" disabled>TURNED GREEN</button>
+  <button class="lamp r" id="rBtn" disabled>TURNED RED</button>
+</div>
+<div class="row"><button id="undoBtn" disabled>Undo last tap</button></div>
+<div class="flash" id="flash"></div>
+
+<section class="card">
+  <b>This drive</b> <span class="dim" id="cnt"></span>
+  <div class="log" id="log"><div class="dim">Taps show here.</div></div>
+</section>
+
+<section class="card">
+  <b>Saved drives</b>
+  <div class="dim">Saved on this phone only. Copy all and paste to Claude after a week or so.</div>
+  <div class="drives" id="drives"></div>
+  <div class="row" style="margin-top:10px"><button id="copyBtn">Copy all data</button><button id="clearBtn">Delete all</button></div>
+  <textarea id="out" readonly hidden></textarea>
+</section>
+
+<script>
+{
+const KEY='lightlog.v1';
+const $=id=>document.getElementById(id);
+let drives=[];try{drives=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){drives=[]}
+let cur=null,watch=null,last=null,lock=null,confirmClear=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(drives))}catch(e){alertBox('Could not save on this phone. Copy your data now.')}};
+const t2s=ms=>{const d=new Date(ms);return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+'.'+String(d.getMilliseconds()).padStart(3,'0').slice(0,1)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function alertBox(m){$('drv').textContent=m;$('drv').className='pill bad'}
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})},250);
+
+function setGps(cls,txt){$('gps').className='pill '+cls;$('gps').textContent=txt}
+function onPos(p){
+  const c=p.coords;last={t:Date.now(),lat:+c.latitude.toFixed(6),lon:+c.longitude.toFixed(6),acc:Math.round(c.accuracy),spd:c.speed==null?null:+(c.speed*2.23694).toFixed(1)};
+  setGps(c.accuracy<=20?'ok':'warn','GPS ±'+Math.round(c.accuracy)+' m'+(last.spd!=null?' · '+Math.round(last.spd)+' mph':''));
+  if(cur){const tr=cur.track,pv=tr[tr.length-1];if(!pv||last.t-pv.t>=1000)tr.push(last)}
+}
+function onErr(e){setGps('bad',e.code===1?'GPS blocked: allow Location for Safari':'GPS error')}
+
+async function wakeOn(){try{if('wakeLock' in navigator){lock=await navigator.wakeLock.request('screen');$('wake').textContent='Screen stays on';$('wake').className='pill ok';lock.addEventListener('release',()=>{$('wake').textContent='Screen lock: on';$('wake').className='pill warn'})}else{$('wake').textContent='Keep screen on manually';$('wake').className='pill warn'}}catch(e){$('wake').className='pill warn'}}
+document.addEventListener('visibilitychange',()=>{if(cur&&document.visibilityState==='visible')wakeOn()});
+
+$('startBtn').onclick=()=>{
+  if(!('geolocation' in navigator)){alertBox('No GPS in this browser');return}
+  cur={id:Date.now(),start:Date.now(),day:new Date().toLocaleDateString('en-CA'),dow:new Date().toLocaleDateString('en-US',{weekday:'short'}),taps:[],track:[]};
+  watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+  wakeOn();
+  $('drv').textContent='Drive started '+t2s(cur.start);$('drv').className='pill ok';
+  ['gBtn','rBtn','stopBtn'].forEach(i=>$(i).disabled=false);$('startBtn').disabled=true;renderLog();
+};
+$('stopBtn').onclick=()=>{
+  if(!cur)return;cur.end=Date.now();drives.push(cur);save();try{localStorage.removeItem(KEY+'.cur')}catch(e){}
+  if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;try{lock&&lock.release()}catch(e){}
+  $('drv').textContent='Saved: '+cur.taps.length+' taps';$('drv').className='pill';
+  cur=null;['gBtn','rBtn','stopBtn','undoBtn'].forEach(i=>$(i).disabled=true);$('startBtn').disabled=false;setGps('','GPS: off');renderLog();renderDrives();
+};
+function tap(kind){
+  if(!cur)return;const t=Date.now();
+  const fresh=last&&t-last.t<5000;
+  cur.taps.push({kind,t,lat:fresh?last.lat:null,lon:fresh?last.lon:null,acc:fresh?last.acc:null,spd:fresh?last.spd:null});
+  save_cur();
+  const f=$('flash');f.style.background=kind==='G'?'var(--g)':'var(--r)';f.style.opacity=.5;setTimeout(()=>f.style.opacity=0,120);
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  $('undoBtn').disabled=false;renderLog();
+}
+function save_cur(){try{localStorage.setItem(KEY+'.cur',JSON.stringify(cur))}catch(e){}}
+$('gBtn').onclick=()=>tap('G');$('rBtn').onclick=()=>tap('R');
+$('undoBtn').onclick=()=>{if(cur&&cur.taps.length){cur.taps.pop();save_cur();renderLog();$('undoBtn').disabled=!cur.taps.length}};
+
+function renderLog(){
+  if(!cur){$('cnt').textContent='';$('log').innerHTML='<div class="dim">Taps show here.</div>';return}
+  $('cnt').textContent='· '+cur.taps.length+' taps · '+cur.track.length+' GPS points';
+  $('log').innerHTML=cur.taps.slice().reverse().map((x,i)=>'<div><span style="color:'+(x.kind==='G'?'var(--g)':'var(--r)')+'">#'+(cur.taps.length-i)+' '+(x.kind==='G'?'Green':'Red')+'</span><span>'+esc(t2s(x.t))+(x.lat==null?' · no GPS':'')+'</span></div>').join('')||'<div class="dim">No taps yet.</div>';
+}
+function renderDrives(){
+  $('drives').innerHTML=drives.length?drives.slice().reverse().map(d=>'<div><span>'+esc(d.dow+' '+d.day)+' · left '+esc(t2s(d.start).slice(0,8))+' · '+d.taps.length+' taps</span><button data-id="'+d.id+'">Delete</button></div>').join(''):'<div class="dim">None yet.</div>';
+}
+$('drives').onclick=e=>{const id=e.target.dataset&&e.target.dataset.id;if(!id)return;if(e.target.textContent!=='Sure?'){e.target.textContent='Sure?';return}drives=drives.filter(d=>String(d.id)!==id);save();renderDrives()};
+$('copyBtn').onclick=async()=>{
+  const txt=JSON.stringify({app:'light-logger',v:1,exported:new Date().toString(),drives});
+  const o=$('out');o.hidden=false;o.value=txt;
+  try{await navigator.clipboard.writeText(txt);$('copyBtn').textContent='Copied ✓'}catch(e){o.select();$('copyBtn').textContent='Select the text below and copy'}
+  setTimeout(()=>$('copyBtn').textContent='Copy all data',3000);
+};
+$('clearBtn').onclick=()=>{if(Date.now()-confirmClear>4000){confirmClear=Date.now();$('clearBtn').textContent='Tap again to delete all';setTimeout(()=>$('clearBtn').textContent='Delete all',4000);return}drives=[];save();renderDrives();$('clearBtn').textContent='Delete all'};
+
+/* recover a drive interrupted by a reload */
+try{const c=JSON.parse(localStorage.getItem(KEY+'.cur')||'null');if(c&&!drives.some(d=>d.id===c.id)){c.end=c.end||(c.taps.length?c.taps[c.taps.length-1].t:c.start);c.recovered=true;if(c.taps.length)drives.push(c);save()}localStorage.removeItem(KEY+'.cur')}catch(e){}
+renderDrives();
+}
+</script>
+</body>
+</html>
