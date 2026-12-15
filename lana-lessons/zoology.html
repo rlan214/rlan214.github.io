@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cut,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lana Lessons">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Zoology: Animals · Lana Lessons</title>
+<script src="../shared/seasons.js" data-key="ll_theme" defer></script>
+<script src="../shared/parent-text.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf4e4;--paper2:#f3e7cc;--ink:#1f2f4a;--soft:#5b6b85;--line:#d9c9a3;
+  --coral:#ef6a4c;--coral-d:#c94f33;--teal:#1f9e8f;--gold:#f3b43f;--sky:#cfe6ef;--good:#2fa66a;--bad:#e0503a;--pine:#2c7a4b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:Nunito,system-ui,sans-serif;
+  background-image:radial-gradient(circle at 15% 10%,#fff8e6 0,transparent 40%),radial-gradient(circle at 90% 90%,#f1e2c1 0,transparent 45%);
+  -webkit-user-select:none;user-select:none;overflow-x:hidden}
+.app{max-width:900px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+h1,h2,h3,.btn{font-family:"Baloo 2",Nunito,sans-serif}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header .logo{width:52px;height:52px;flex:none;border-radius:14px;border:3px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+header h1{font-size:27px;margin:0;line-height:1}
+header p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.back{border:0;background:#fff;border-radius:14px;padding:8px 14px;font:800 16px Nunito;color:var(--ink);box-shadow:0 2px 0 var(--line);margin-left:auto;flex:none}
+.hidden{display:none!important}
+.banner{background:var(--pine);color:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px 16px;box-shadow:6px 6px 0 var(--paper2);font-size:17px}
+.banner b{font-family:"Baloo 2";font-size:22px;display:block}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.mode{border:3px solid var(--ink);border-radius:18px;padding:14px;background:#fff;text-align:left;font:inherit;color:inherit;box-shadow:0 5px 0 var(--ink);position:relative;transition:transform .08s}
+.mode:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.mode .ico{font-size:30px;line-height:1}
+.mode b{display:block;font-family:"Baloo 2";font-size:21px;margin-top:4px}
+.mode span{color:var(--soft);font-size:14px}
+.mode .best{position:absolute;top:10px;right:12px;font-size:13px;color:var(--soft);font-weight:800}
+.mode.big{background:#fde5dd}
+.section-title{font-size:20px;margin:20px 2px 6px}
+/* story cards */
+.card{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:18px;box-shadow:6px 6px 0 var(--paper2);min-height:300px}
+.card .emo{font-size:58px;text-align:center;line-height:1.1}
+.card h2{font-size:32px;margin:6px 0 2px;text-align:center;line-height:1.1}
+.card .role{text-align:center;margin-bottom:10px}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:10px;padding:2px 10px;font:800 14px Nunito;letter-spacing:.5px}
+.card p{font-size:20px;line-height:1.4;margin:10px 0}
+.key{background:#e1f2ee;border-radius:14px;padding:10px 12px;font-size:18px;margin-top:10px}
+.key b{font-family:"Baloo 2";font-size:15px;display:block}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:6px 14px;font:800 17px "Baloo 2";color:var(--ink)}
+.tabs button.on{background:var(--gold)}
+.navrow{display:flex;gap:10px;margin-top:14px;justify-content:space-between;align-items:center}
+.btn{border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;padding:10px 18px;font-size:19px;font-weight:800;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--coral);color:#fff}
+.btn.say{background:var(--teal);color:#fff}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--coral)}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.bar{flex:1;height:14px;background:#fff;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,var(--teal),#3cc2a6);width:0;transition:width .3s}
+.score{font:800 18px Nunito}
+.qbox{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:16px;box-shadow:6px 6px 0 var(--paper2)}
+.qcat{text-align:center;color:var(--soft);font:800 14px Nunito;text-transform:uppercase;letter-spacing:.6px}
+.prompt{font-family:"Baloo 2";font-weight:800;font-size:25px;text-align:center;margin:4px 0 12px;line-height:1.2}
+.prompt q{color:var(--coral-d)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media (max-width:600px){.choices{grid-template-columns:1fr}}
+.choice{border:3px solid var(--ink);background:var(--paper);border-radius:16px;padding:12px 10px;font:800 19px "Baloo 2";color:var(--ink);box-shadow:0 4px 0 var(--ink);min-height:62px;line-height:1.15}
+.choice:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.choice.right{background:var(--good);color:#fff}
+.choice.wrong{background:var(--bad);color:#fff;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{text-align:center;font:800 18px Nunito;min-height:28px;margin-top:12px;line-height:1.35}
+.feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
+.feedback small{display:block;color:var(--ink);font-weight:600;font-size:16px;margin-top:4px}
+.nextq{display:block;margin:12px auto 0}
+.result{text-align:center}
+.stars{font-size:54px;letter-spacing:6px;margin:6px 0}
+.missed{text-align:left;margin:12px 0;display:grid;gap:8px}
+.missed div{background:#fde5dd;border-radius:12px;padding:8px 12px;font-size:16px}
+.missed b{font-family:"Baloo 2"}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:99;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.dadnote{margin-top:26px;color:var(--soft);font-size:13px;border-top:2px dashed var(--line);padding-top:10px}
+.spell{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.spell input{font:800 26px "Baloo 2";border:3px solid var(--ink);border-radius:14px;padding:8px 14px;width:min(100%,380px);text-align:center;color:var(--ink);background:var(--paper);-webkit-user-select:text;user-select:text}
+.spell input.right{background:var(--good);color:#fff}.spell input.wrong{background:var(--bad);color:#fff;animation:shake .35s}
+.hintline{text-align:center;color:var(--soft);font:800 15px Nunito;margin-top:8px}
+.card .facts{display:grid;gap:8px;margin-top:10px}
+.card .facts div{background:var(--paper);border-radius:12px;padding:8px 12px;font-size:18px}
+.card .facts b{font-family:"Baloo 2";color:var(--coral-d)}
+.big-word{font-family:"Baloo 2";font-size:34px;text-align:center;letter-spacing:1px;color:var(--pine)}
+.dadnote ul{margin:6px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">🦎</div>
+    <div><h1 id="title">Zoology: Animals</h1><p id="sub">Study Guide 4 · Lesson 33</p></div>
+    <button class="back" id="backBtn">⌂ Lessons</button>
+  </header>
+
+  <section id="home">
+    <div class="banner"><b>Test prep! 🐸</b>Review the <b style="display:inline;font-size:inherit">Word Cards</b> and <b style="display:inline;font-size:inherit">Animal Classes</b>, practice <b style="display:inline;font-size:inherit">Spell It</b> (the real test is fill-in-the-blank!), then take the <b style="display:inline;font-size:inherit">Big Test</b>.</div>
+    <h3 class="section-title">Review</h3>
+    <div class="modes" id="learnModes"></div>
+    <h3 class="section-title">Practice quizzes</h3>
+    <div class="modes" id="modes"></div>
+    <div class="dadnote" id="dadnote"></div>
+  </section>
+
+  <section id="learn" class="hidden">
+    <div class="tabs" id="tabs"></div>
+    <div class="card" id="card"></div>
+    <div class="navrow">
+      <button class="btn" id="prevBtn">◀</button>
+      <button class="btn say" id="sayBtn">🔊 Read it</button>
+      <button class="btn" id="nextBtn">▶</button>
+    </div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="qtop"><div class="bar"><div id="bar"></div></div><div class="score" id="qscore"></div></div>
+    <div class="qbox">
+      <div class="qcat" id="qcat"></div>
+      <div class="prompt" id="prompt"></div>
+      <div class="choices" id="choices"></div>
+      <div class="spell hidden" id="spellBox">
+        <input id="spellIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="type the word">
+        <button class="btn primary" id="checkBtn">Check</button>
+      </div>
+      <div class="hintline" id="hintline"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn primary nextq hidden" id="nextQ">Next ▶</button>
+    </div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="qbox result">
+      <h2 id="rTitle" style="font-size:34px;margin:0"></h2>
+      <div class="stars" id="rStars"></div>
+      <div id="rScore" style="font:800 20px Nunito"></div>
+      <div id="rMissedWrap"><p style="color:var(--soft);margin:14px 0 0">Review these:</p><div class="missed" id="rMissed"></div></div>
+      <div class="navrow" style="justify-content:center;gap:12px">
+        <button class="btn primary" id="againBtn">Try again</button>
+        <button class="btn" id="homeBtn2">Menu</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===== Content: Nancy Larson Science 4, Lesson 33, Study Guide 4 (Zoology—Characteristics of Animals, Part 1) ===== */
+const WORDS=[
+ {w:"zoologist",d:"a scientist who studies animals",e:"🔬",t:"ZOO + LOGIST. Say it: zoh-OL-uh-jist."},
+ {w:"vertebral column",d:"backbone, spinal column, or spine; made up of bones called vertebrae",e:"🦴",t:"Two words: VERTE-BRAL + COLUMN. Column ends with a silent N."},
+ {w:"vertebrate",d:"an animal that has a vertebral column",e:"🐕",t:"VERTE + BRATE. It has a backbone."},
+ {w:"invertebrate",d:"an animal that does not have a vertebral column",e:"🐛",t:"IN means NOT. IN + VERTEBRATE."},
+ {w:"endoskeleton",d:"skeleton of a vertebrate; located inside its body",e:"🩻",t:"ENDO means INSIDE. ENDO + SKELETON (skel-E-ton)."},
+ {w:"cranium",d:"the bones of the skull that cover and protect the brain",e:"🧠",t:"CRA-N-IUM. It's an N in the middle, not an M."},
+ {w:"nerves",d:"carries messages from the brain to all parts of the body and back to the brain",e:"⚡",t:"Like phone wires from your brain to your body."},
+ {w:"homeotherm",d:"an animal with a constant body temperature",e:"🌡️",t:"HOMEO means SAME. HOME-O + THERM. Same temperature."},
+ {w:"poikilotherm",d:"an animal whose body temperature changes with its surroundings",e:"🦎",t:"POI-KI-LO + THERM. Say it: POY-kih-lo-therm."},
+ {w:"metamorphosis",d:"a change of body form during an animal's life cycle",e:"🐸",t:"META + MORPH + OSIS. Morph means change shape."},
+ {w:"larva",d:"the young of amphibians",e:"🥚",t:"A tadpole is a frog larva. More than one = larvae."},
+];
+const CLASSES=[
+ {e:"🐻",n:"Mammals",r:"Homeotherm (warm-blooded)",f:[["Skin","hair or fur"],["Babies","born live; drink mother's milk"],["Breathe","lungs"],["Examples","human, bat, dog, whale"]],k:"The ONLY class on the guide with young born live."},
+ {e:"🐦",n:"Birds",r:"Homeotherm (warm-blooded)",f:[["Skin","feathers"],["Babies","hatch from eggs with hard shells"],["Breathe","lungs"],["Examples","duck, robin, eagle, penguin"]],k:"Feathers, NOT fur. Only birds have feathers."},
+ {e:"🦎",n:"Reptiles",r:"Poikilotherm (cold-blooded)",f:[["Skin","dry, scaly skin"],["Babies","most hatch from eggs with leathery shells"],["Breathe","lungs"],["Examples","lizard, snake, turtle, alligator"]],k:"Dry and scaly. A salamander is NOT a reptile!"},
+ {e:"🐸",n:"Amphibians",r:"Poikilotherm (cold-blooded)",f:[["Skin","moist, smooth skin"],["Babies","eggs in water; young (larvae) have gills"],["Breathe","young: gills · adults: most use lungs"],["Examples","toad, frog, salamander, newt"]],k:"The class that goes through METAMORPHOSIS."},
+ {e:"🐟",n:"Bony Fish",r:"Poikilotherm (cold-blooded)",f:[["Skin","scales"],["Babies","most hatch from eggs in water"],["Breathe","gills"],["Examples","tuna, salmon, goldfish, trout"]],k:"Gills their whole life."},
+];
+const IDEAS=[
+ {e:"🦴",n:"Vertebrate or invertebrate?",p:"Vertebrates have a backbone (vertebral column). Invertebrates don't. Insects, spiders, worms, snails and jellyfish are invertebrates.",k:"About 3% of animal species are vertebrates. About 97% are invertebrates. (3 + 97 = 100)"},
+ {e:"🌡️",n:"Homeotherm vs. poikilotherm",p:"A homeotherm keeps the same body temperature, hot day or cold day. A poikilotherm's body gets warm or cold with its surroundings, like a lizard warming up on a rock.",k:"Only TWO classes are homeotherms: mammals and birds. Fish, amphibians and reptiles are poikilotherms."},
+ {e:"🐸",n:"Metamorphosis",p:"Egg → larva (tadpole) with gills and a tail → legs grow, tail shrinks → adult frog with lungs. The body changes form!",k:"Amphibians are the vertebrate class that goes through metamorphosis."},
+ {e:"🫧",n:"Who has gills?",p:"Bony fish have gills their whole life. Young amphibians (larvae) have gills too, then most grow lungs.",k:"Answer: bony fish and young amphibians."},
+ {e:"🩻",n:"Inside a vertebrate",p:"Its skeleton is inside the body (endoskeleton). The cranium protects the brain. The vertebral column is made of bones called vertebrae. Nerves carry messages from the brain to the body and back.",k:"ENDO = inside."},
+];
+
+/* Questions: a = answer, w = wrong choices, y = why */
+const Q_VOCAB=[...WORDS.map(x=>({q:`Which word means: <q>${x.d}</q>?`,a:x.w,w:shuffle(WORDS.filter(o=>o!==x).map(o=>o.w)).slice(0,3),y:x.t})),
+ {q:"The vertebral column is made of bones called…",a:"vertebrae",w:["craniums","larvae","nerves"],y:"Vertebrae are the bones of the backbone."},
+ {q:"ENDO in endoskeleton means…",a:"inside",w:["outside","bone","same"],y:"An endoskeleton is inside the body."},
+ {q:"The IN in invertebrate means…",a:"not",w:["inside","very","many"],y:"Invertebrate = NOT a vertebrate."},
+ {q:"A tadpole is an example of a…",a:"larva",w:["homeotherm","zoologist","reptile"],y:"A tadpole is a young amphibian, a larva."},
+];
+const Q_CLASS=[
+ {q:"Which TWO classes of vertebrates are homeotherms?",a:"Mammals and birds",w:["Reptiles and fish","Birds and amphibians","Mammals and reptiles"],y:"Only mammals and birds keep a constant body temperature."},
+ {q:"Which classes are poikilotherms?",a:"Fish, amphibians and reptiles",w:["Mammals and birds","Only reptiles","Birds and fish"],y:"Their body temperature changes with their surroundings."},
+ {q:"Which class of vertebrates has young born live?",a:"Mammals",w:["Birds","Reptiles","Amphibians"],y:"Mammal babies are born live and drink milk."},
+ {q:"Which classes of vertebrates have gills?",a:"Bony fish and young amphibians",w:["Bony fish and reptiles","Only mammals","Birds and amphibians"],y:"Fish always; amphibians when they're young (larvae)."},
+ {q:"Which class goes through metamorphosis?",a:"Amphibians",w:["Reptiles","Birds","Bony fish"],y:"Like egg → tadpole → frog."},
+ {q:"About what percent of animal species are VERTEBRATES?",a:"About 3%",w:["About 50%","About 97%","About 30%"],y:"Only about 3 out of 100 have a backbone."},
+ {q:"About what percent of animal species are INVERTEBRATES?",a:"About 97%",w:["About 3%","About 50%","About 75%"],y:"3% + 97% = 100%."},
+ {q:"What covers a MAMMAL's skin?",a:"Hair or fur",w:["Feathers","Scales","Moist, smooth skin"],y:"Mammals have hair or fur."},
+ {q:"What covers a FISH's skin?",a:"Scales",w:["Feathers","Hair or fur","Dry, scaly skin with lungs"],y:"Fish have scales."},
+ {q:"What is a REPTILE's skin like?",a:"Dry and scaly",w:["Moist and smooth","Feathers","Hair or fur"],y:"Reptiles have dry, scaly skin."},
+ {q:"What covers a BIRD's skin?",a:"Feathers",w:["Fur","Scales","Feathers and fur"],y:"Birds have feathers only, no fur."},
+ {q:"What is an AMPHIBIAN's skin like?",a:"Moist and smooth",w:["Dry and scaly","Hair or fur","Feathers"],y:"Amphibians have moist, smooth skin."},
+ {q:"An animal has MOIST, SMOOTH skin. It is a…",a:"amphibian",w:["reptile","mammal","bird"],y:"Moist and smooth = amphibian."},
+ {q:"An animal has DRY, SCALY skin and lungs. It is a…",a:"reptile",w:["amphibian","bony fish","bird"],y:"Dry and scaly = reptile."},
+ {q:"On a cold morning a lizard's body is cold. That's because it is a…",a:"poikilotherm",w:["homeotherm","mammal","larva"],y:"Its temperature changes with its surroundings."},
+ {q:"Which bones protect the brain?",a:"The cranium",w:["The vertebrae","The endoskeleton's ribs","The nerves"],y:"The cranium is the top of the skull."},
+ {q:"Where is a vertebrate's skeleton?",a:"Inside its body",w:["Outside its body","It has no skeleton","Only in its head"],y:"That's why it's called an endoskeleton."},
+ {q:"Which of these is an INVERTEBRATE?",a:"Spider",w:["Snake","Bat","Salmon"],y:"Spiders have no backbone."},
+ {q:"Which of these is a VERTEBRATE?",a:"Toad",w:["Worm","Jellyfish","Butterfly"],y:"A toad has a backbone."},
+ {q:"What carries messages from the brain to the body and back?",a:"Nerves",w:["Vertebrae","Cranium","Scales"],y:"Nerves are the body's message wires."},
+];
+const ANIMALS=[["tuna","Bony Fish"],["salmon","Bony Fish"],["goldfish","Bony Fish"],["trout","Bony Fish"],
+ ["lizard","Reptiles"],["snake","Reptiles"],["turtle","Reptiles"],["alligator","Reptiles"],
+ ["human","Mammals"],["bat","Mammals"],["whale","Mammals"],["dog","Mammals"],
+ ["toad","Amphibians"],["salamander","Amphibians"],["frog","Amphibians"],["newt","Amphibians"],
+ ["robin","Birds"],["duck","Birds"],["penguin","Birds"],["eagle","Birds"]];
+const WHY={"Bony Fish":"Scales and gills.","Reptiles":"Dry, scaly skin.","Mammals":"Hair or fur, young born live.","Amphibians":"Moist, smooth skin; metamorphosis.","Birds":"Feathers."};
+const TRICKY={salamander:"Looks like a lizard, but it has moist, smooth skin, so it's an AMPHIBIAN.",bat:"It flies, but it has fur and its babies are born live: MAMMAL.",whale:"Lives in water, but it breathes with lungs and its babies are born live: MAMMAL.",penguin:"Can't fly, but it has feathers: BIRD.",salmon:"A fish with scales and gills: BONY FISH."};
+const Q_SORT=ANIMALS.map(([an,c])=>({q:`Which class is a <q>${an}</q>?`,a:c,w:Object.keys(WHY).filter(k=>k!==c),y:TRICKY[an]||WHY[c],all:1}));
+const Q_SPELL=WORDS.map(x=>({q:x.d,a:x.w,y:x.t,t:"spell",ok:x.w==="nerves"?["nerves","nerve"]:x.w==="larva"?["larva","larvae"]:[x.w]}));
+const tagC=(arr,c)=>arr.map(x=>({...x,c}));
+const ALLMC=[...tagC(Q_VOCAB,"Words"),...tagC(Q_CLASS,"Classes of vertebrates"),...tagC(Q_SORT,"Sort the animal")];
+
+/* ===== App ===== */
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const BEST="zo_best";
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,""));u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let cur="home";
+function show(id){["home","learn","quiz","results"].forEach(s=>$(s).classList.toggle("hidden",s!==id));cur=id;$("backBtn").textContent=id==="home"?"⌂ Lessons":"◀ Menu";scrollTo(0,0)}
+$("backBtn").onclick=()=>{try{speechSynthesis.cancel()}catch(e){};cur==="home"?location.href="./":goHome()};
+$("homeBtn2").onclick=()=>goHome();
+
+const DECKS={words:{t:"Word Cards",items:WORDS},classes:{t:"Animal Classes",items:CLASSES},ideas:{t:"Big Ideas",items:IDEAS}};
+const MODES=[
+ {id:"big",ico:"🏆",t:"Big Test",d:"25 mixed questions, 8 are spelling",big:1,from:()=>shuffle([...tagC(shuffle(Q_SPELL).slice(0,8),"Spell it"),...shuffle(ALLMC).slice(0,17)])},
+ {id:"spell",ico:"✏️",t:"Spell It",d:"Read the definition, type the word",from:()=>tagC(Q_SPELL,"Spell it")},
+ {id:"vocab",ico:"📖",t:"Words",d:"Match words and meanings",from:()=>tagC(Q_VOCAB,"Words")},
+ {id:"class",ico:"🐾",t:"Classes",d:"Skin, gills, warm or cold, babies",from:()=>tagC(Q_CLASS,"Classes of vertebrates")},
+ {id:"sort",ico:"🗂️",t:"Sort the Animals",d:"Fish, reptile, mammal, amphibian or bird?",from:()=>tagC(Q_SORT,"Sort the animal")},
+ {id:"all",ico:"🦎",t:"Everything",d:"Every question",from:()=>[...tagC(Q_SPELL,"Spell it"),...ALLMC]},
+];
+function goHome(){show("home");$("title").textContent="Zoology: Animals";$("sub").textContent="Study Guide 4 · Lesson 33";
+  $("learnModes").innerHTML=[["words","📖","Word Cards","11 words + how to spell them"],["classes","🐾","Animal Classes","The 5 classes of vertebrates"],["ideas","💡","Big Ideas","Gills, warm or cold, metamorphosis"]]
+   .map(([k,i,t,d])=>`<button class="mode" data-d="${k}"><div class="ico">${i}</div><b>${t}</b><span>${d}</span></button>`).join("");
+  $("learnModes").querySelectorAll("button").forEach(b=>b.onclick=()=>openDeck(b.dataset.d,0));
+  const best=store.get(BEST,{});
+  $("modes").innerHTML=MODES.map(m=>`<button class="mode${m.big?' big':''}" data-m="${m.id}"><div class="ico">${m.ico}</div><b>${m.t}</b><span>${m.d}</span>${best[m.id]!=null?`<div class="best">Best ${best[m.id]}%</div>`:''}</button>`).join("");
+  $("modes").querySelectorAll("button").forEach(b=>b.onclick=()=>startQuiz(b.dataset.m));
+  $("dadnote").innerHTML=`For Dad: built from Lana's Study Guide 4 (Science 4, Lesson 33). Things on her sheet to fix before the test:<ul>
+<li><b>#12:</b> she wrote 92% invertebrates; it should be about <b>97%</b> (3 + 97 = 100). Check the book's p. 3 to confirm the exact number.</li>
+<li><b>#14d birds:</b> feathers only. Birds don't have fur.</li>
+<li><b>#18 Bony Fish:</b> she put salamander there; it's an amphibian. Bony fish = <b>tuna and salmon</b> (salmon was left out).</li>
+<li><b>Spelling</b> (the test is fill-in-the-blank): vertebral column, vertebrate, invertebrate, endoskeleton, cranium (not cramium), homeotherm, poikilotherm, metamorphosis, mammals. "Spell It" drills all 11.</li>
+<li>#11: <b>larva</b> is right (not froglet).</li></ul>`;
+}
+
+let deck="words",di=0;
+function openDeck(d,i){deck=d;di=i;show("learn");$("sub").textContent="Review";
+  $("tabs").innerHTML=Object.entries(DECKS).map(([k,v])=>`<button class="${k===deck?'on':''}" data-d="${k}">${v.t}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>openDeck(b.dataset.d,0));
+  renderCard()}
+function renderCard(){const it=DECKS[deck].items[di];let h;
+  if(deck==="words")h=`<div class="emo">${it.e}</div><div class="role"><span class="tag">Word ${di+1} of ${WORDS.length}</span></div><div class="big-word">${it.w}</div><p style="text-align:center">${it.d}</p><div class="key"><b>✏️ Spelling tip</b>${it.t}</div>`;
+  else if(deck==="classes")h=`<div class="emo">${it.e}</div><h2>${it.n}</h2><div class="role"><span class="tag">${it.r}</span></div><div class="facts">${it.f.map(([a,b])=>`<div><b>${a}:</b> ${b}</div>`).join("")}</div><div class="key"><b>⭐ Remember</b>${it.k}</div>`;
+  else h=`<div class="emo">${it.e}</div><h2>${it.n}</h2><p>${it.p}</p><div class="key"><b>⭐ Remember</b>${it.k}</div>`;
+  $("card").innerHTML=h;
+  $("dots").innerHTML=DECKS[deck].items.map((_,k)=>`<i class="${k===di?'on':''}"></i>`).join("")}
+$("prevBtn").onclick=()=>{const n=DECKS[deck].items.length;di=(di-1+n)%n;renderCard()};
+$("nextBtn").onclick=()=>{const n=DECKS[deck].items.length;di=(di+1)%n;renderCard()};
+$("sayBtn").onclick=()=>{const it=DECKS[deck].items[di];
+  if(deck==="words")say(`${it.w}. ${it.d}. Spelled: ${it.w.replace(/ /g,", space, ").split("").join(" ")}`);
+  else if(deck==="classes")say(`${it.n}. ${it.r}. ${it.f.map(([a,b])=>a+": "+b).join(". ")}. ${it.k}`);
+  else say(`${it.n}. ${it.p} ${it.k}`)};
+
+let Q={};
+function startQuiz(id){const m=MODES.find(x=>x.id===id);let list=shuffle(m.from());
+  Q={mode:id,md:m,list,i:0,right:0,missed:[]};show("quiz");$("sub").textContent=m.t;nextQ()}
+function nextQ(){if(Q.i>=Q.list.length)return finish();const it=Q.list[Q.i];
+  $("bar").style.width=(Q.i/Q.list.length*100)+"%";$("qscore").textContent=`${Q.i+1}/${Q.list.length}`;
+  $("qcat").textContent=it.c;$("feedback").innerHTML="";$("feedback").className="feedback";$("nextQ").classList.add("hidden");$("hintline").textContent="";
+  if(it.t==="spell"){
+    $("prompt").innerHTML=`Write the word: <q>${it.q}</q>`;$("choices").innerHTML="";$("spellBox").classList.remove("hidden");
+    const inp=$("spellIn");inp.value="";inp.className="";inp.disabled=false;$("checkBtn").disabled=false;
+    $("hintline").textContent=`Starts with "${it.a[0]}" · ${it.a.replace(/[^ ]/g,"_ ").trim()}`;
+    setTimeout(()=>inp.focus(),50);
+  }else{
+    $("spellBox").classList.add("hidden");$("prompt").innerHTML=it.q;
+    const opts=shuffle([it.a,...it.w]);
+    $("choices").innerHTML=opts.map(o=>`<button class="choice">${o}</button>`).join("");
+    $("choices").querySelectorAll(".choice").forEach(b=>b.onclick=()=>pick(b,it))}}
+function good(it){Q.right++;$("feedback").className="feedback good";$("feedback").innerHTML=`✅ Yes!<small>${it.y}</small>`;setTimeout(()=>{Q.i++;nextQ()},1400)}
+function bad(it,shown){Q.missed.push(it);$("feedback").className="feedback bad";$("feedback").innerHTML=`Answer: ${shown}<small>${it.y}</small>`;$("nextQ").classList.remove("hidden")}
+function pick(b,it){const all=$("choices").querySelectorAll(".choice");all.forEach(x=>x.disabled=true);
+  all.forEach(x=>{if(x.textContent===it.a)x.classList.add("right")});
+  if(b.textContent===it.a){b.classList.add("right");good(it)}else{b.classList.add("wrong");bad(it,it.a)}}
+function check(){const it=Q.list[Q.i];const inp=$("spellIn");if(inp.disabled)return;
+  const v=inp.value.toLowerCase().replace(/\s+/g," ").trim();if(!v)return;
+  inp.disabled=true;$("checkBtn").disabled=true;
+  if(it.ok.includes(v)){inp.className="right";good(it)}else{inp.className="wrong";bad(it,`<span style="font-family:'Baloo 2';font-size:26px">${it.a}</span>`);say(it.a)}}
+$("checkBtn").onclick=check;
+$("spellIn").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+$("nextQ").onclick=()=>{Q.i++;nextQ()};
+function finish(){const pct=Math.round(Q.right/Q.list.length*100);const stars=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  const best=store.get(BEST,{});if(best[Q.mode]==null||pct>best[Q.mode]){best[Q.mode]=pct;store.set(BEST,best)}
+  $("rTitle").textContent=stars===3?"Test ready! 🐸":stars===2?"Almost there!":"Keep practicing!";
+  $("rStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("rScore").textContent=`${Q.right} of ${Q.list.length} right (${pct}%)`;
+  $("rMissedWrap").classList.toggle("hidden",!Q.missed.length);
+  $("rMissed").innerHTML=Q.missed.map(m=>`<div>${m.q.replace(/<[^>]+>/g,"")}<br><b>→ ${m.a}</b></div>`).join("");
+  show("results");if(stars===3)confetti();
+  const tm=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  window.ParentText&&ParentText.ready(`Lana finished Zoology (Lesson 33): ${Q.md.t}, ${Q.right} of ${Q.list.length} right (${pct}%) ${"★".repeat(stars)} at ${tm}.`+(Q.missed.length?` Missed ${Q.missed.length}.`:""))}
+$("againBtn").onclick=()=>startQuiz(Q.mode);
+function confetti(){const c=["#ef6a4c","#1f9e8f","#f3b43f","#2e7d5b","#e0503a"];for(let i=0;i<70;i++){const d=document.createElement("div");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=c[i%5];d.style.animationDuration=(1.8+Math.random()*1.8)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}}
+goHome();
+</script>
+</body>
+</html>
