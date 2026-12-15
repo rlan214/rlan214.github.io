@@ -12,7 +12,9 @@
 <style>
 html,body{margin:0;height:100%;background:#1b1f24;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #hud{position:fixed;top:0;left:0;right:0;padding:env(safe-area-inset-top) 12px 0;height:52px;display:flex;align-items:center;justify-content:space-between;background:#12161a;z-index:2;box-sizing:content-box}
-#title{font-weight:900;letter-spacing:.5px;font-size:18px}
+#title{font-weight:900;letter-spacing:.5px;font-size:15px;line-height:1.05}
+#right{display:flex;gap:8px}
+#mode{padding:9px 10px;font-size:14px}
 #title span{color:#f4c20d}
 #mid{font-weight:700;font-size:14px;opacity:.9;text-align:center;line-height:1.15}
 #mid small{opacity:.7;font-weight:600}
@@ -22,15 +24,15 @@ canvas{position:fixed;left:0;touch-action:none;display:block}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:5;padding:20px}
 #card{background:#fffdf5;color:#1b1f24;border-radius:22px;padding:24px 22px;max-width:340px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.45);border:4px solid #f4c20d}
 #card h2{margin:0 0 8px;font-size:26px}
-#card p{margin:0 0 16px;line-height:1.45;font-size:16px}
+#card p{margin:0 0 16px;line-height:1.45;font-size:16px;white-space:pre-line}
 #card .btns{display:flex;gap:10px;justify-content:center}
 </style>
 </head>
 <body>
 <div id="hud">
-  <div id="title">JEEPNEY <span>ESCAPE</span></div>
+  <div id="title">JEEPNEY<br><span>ESCAPE</span></div>
   <div id="mid"><div id="lvl">Level 1</div><small id="left"></small></div>
-  <button class="ghost" id="restart" aria-label="Restart level">↻</button>
+  <div id="right"><button class="ghost" id="mode">Kids</button><button class="ghost" id="restart" aria-label="Restart level">↻</button></div>
 </div>
 <canvas id="cv"></canvas>
 <div id="ov"><div id="card"><h2 id="ovT"></h2><p id="ovP"></p><div class="btns" id="ovB"></div></div></div>
@@ -51,7 +53,15 @@ const D=[[-1,0],[0,1],[1,0],[0,-1]]; // up,right,down,left as [dr,dc]
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,rng){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function params(lv){
+function params(lv,mode){
+  if(mode==='normal'){
+    const cols=Math.min(7+Math.floor((lv-1)/4),8);
+    const rows=Math.min(9+Math.floor((lv-1)/3),11);
+    const long=0.4,density=Math.min(0.68+lv*0.01,0.82);
+    const target=Math.round(cols*rows*density/(2+long));
+    const colors=Math.min(5+Math.floor((lv-1)/2),8);
+    return {cols,rows,colors,slots:4,group:3,long,target,tangle:Math.min(14+lv*2,40)};
+  }
   const cols=Math.min(5+Math.floor((lv-1)/3),8);
   const rows=Math.min(6+Math.floor((lv-1)/2),11);
   const slots=lv<=4?5:4;
@@ -60,17 +70,27 @@ function params(lv){
   const long=lv<=2?0.15:0.35;
   const target=Math.max(4,Math.round(cols*rows*density/(2+long)));
   const colors=Math.min(3+Math.floor((lv-1)/2),8,target);
-  return {cols,rows,colors,slots,group,long,target};
+  return {cols,rows,colors,slots,group,long,target,tangle:0};
 }
 
 // Build the board in reverse: each new jeepney must have a clear road to the edge
 // past everything already placed. Removing them in reverse placement order always works.
+function pathOf(v,p){const [dr,dc]=D[v.dir];const out=[];let r=v.hr+dr,c=v.hc+dc;while(r>=0&&r<p.rows&&c>=0&&c<p.cols){out.push(r*p.cols+c);r+=dr;c+=dc}return out}
 function tryGen(p,rng){
   const occ=new Int16Array(p.rows*p.cols).fill(-1);
-  const placed=[];
-  let tries=0;
-  while(placed.length<p.target&&tries<6000){
+  const placed=[],free=[],paths=[];
+  let tries=0,cands=[];
+  while(placed.length<p.target&&tries<12000){
     tries++;
+    // Normal mode: gather several legal spots, keep the one that blocks the most still-free jeepneys
+    if(p.tangle&&cands.length&&(cands.length>=p.tangle||tries%400===0)){
+      let best=null,bs=-1;
+      for(const cd of cands){let sc=0;for(let j=0;j<placed.length;j++)if(free[j]&&paths[j].some(x=>cd.cellIdx.includes(x)))sc+=3;sc+=pathOf(cd.v,p).length*0.35+rng()*0.5;if(sc>bs){bs=sc;best=cd}}
+      const id=placed.length;
+      for(const x of best.cellIdx)occ[x]=id;
+      for(let j=0;j<placed.length;j++)if(free[j]&&paths[j].some(x=>best.cellIdx.includes(x)))free[j]=false;
+      placed.push(best.v);paths.push(pathOf(best.v,p));free.push(true);cands=[];continue;
+    }
     const dir=Math.floor(rng()*4), len=rng()<p.long?3:2;
     const hr=Math.floor(rng()*p.rows), hc=Math.floor(rng()*p.cols);
     const [dr,dc]=D[dir];
@@ -84,6 +104,7 @@ function tryGen(p,rng){
     let r=hr+dr,c=hc+dc;
     while(r>=0&&r<p.rows&&c>=0&&c<p.cols){if(occ[r*p.cols+c]>=0){ok=false;break}r+=dr;c+=dc}
     if(!ok)continue;
+    if(p.tangle){cands.push({v:{hr,hc,dir,len},cellIdx:cells.map(([a,b])=>a*p.cols+b)});continue}
     const id=placed.length;
     for(const [a,b] of cells)occ[a*p.cols+b]=id;
     placed.push({hr,hc,dir,len});
@@ -91,15 +112,21 @@ function tryGen(p,rng){
   return placed;
 }
 
-function genLevel(lv,p){
-  let best=null,bestRng=null;
-  for(let at=0;at<40;at++){
-    const rng=mulberry32(lv*9973+at*131+7);
-    const v=tryGen(p,rng);
-    if(!best||v.length>best.length){best=v;bestRng=rng}
-    if(v.length>=p.target)break;
+function countFree(V,p){const occ=new Int16Array(p.rows*p.cols).fill(-1);
+  V.forEach((v,i)=>{const [dr,dc]=D[v.dir];for(let k=0;k<v.len;k++)occ[(v.hr-dr*k)*p.cols+(v.hc-dc*k)]=i});
+  return V.filter(v=>pathOf(v,p).every(x=>occ[x]<0)).length}
+function genLevel(lv,p,mode){
+  let best=null,bestSeed=0,bestScore=-1e9;
+  const base=(mode==='normal'?500009:0)+lv*9973;
+  const tries=p.tangle?14:40;
+  for(let at=0;at<tries;at++){
+    const seed=base+at*131+7;
+    const v=tryGen(p,mulberry32(seed));
+    const score=v.length*100-(p.tangle?countFree(v,p)*10:0);
+    if(score>bestScore){bestScore=score;best=v;bestSeed=seed}
+    if(!p.tangle&&v.length>=p.target)break;
   }
-  const rng=bestRng;
+  const rng=mulberry32(bestSeed^0x5bd1e995);
   // removal order = reverse of placement; ids follow removal order
   const R=best.slice().reverse();
   const k=Math.min(p.colors,R.length);
@@ -122,17 +149,18 @@ function genLevel(lv,p){
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const hud=document.getElementById('hud');
 let W=0,H=0,S=null;const Lo={};
-const SAVE='jeepneyEscapeLevel';
-function loadLv(){try{return Math.max(1,parseInt(localStorage.getItem(SAVE))||1)}catch(e){return 1}}
-function saveLv(n){try{localStorage.setItem(SAVE,String(n))}catch(e){}}
-function hasSave(){try{return localStorage.getItem(SAVE)!==null}catch(e){return false}}
+const SAVE='jeepneyEscapeLevel';let MODE='kids';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function loadLv(m){return Math.max(1,parseInt(lsGet(SAVE+'_'+m)||(m==='kids'?lsGet(SAVE):null))||1)}
+function saveLv(n){lsSet(SAVE+'_'+MODE,String(n))}
 
 function startLevel(lv){
-  const p=params(lv);const g=genLevel(lv,p);
+  const p=params(lv,MODE);const g=genLevel(lv,p,MODE);
   S={lv,p,veh:g.vehicles,queue:g.queue,qi:0,qShift:0,slots:Array(p.slots).fill(null),
      occ:new Int16Array(p.rows*p.cols).fill(-1),fliers:[],pops:[],boardT:0.4,over:false};
   for(const v of S.veh)for(const [r,c] of cellsOf(v))S.occ[r*p.cols+c]=v.id;
-  document.getElementById('lvl').textContent='Level '+lv;
+  document.getElementById('lvl').textContent='Level '+lv;document.getElementById('mode').textContent=MODE==='kids'?'Kids':'Normal';
   layout();updateLeft();
 }
 function cellsOf(v){const [dr,dc]=D[v.dir];const out=[];for(let i=0;i<v.len;i++)out.push([v.hr-dr*i,v.hc-dc*i]);return out}
@@ -165,7 +193,7 @@ function gridPose(v){
   return {x:Lo.ox+(v.hc-dc*h+0.5)*cs,y:Lo.oy+(v.hr-dr*h+0.5)*cs,a:[0,Math.PI/2,Math.PI,-Math.PI/2][v.dir],L:v.len*cs-6,W:cs*0.76};
 }
 function slotCenter(i){return {x:Lo.sx0+i*(Lo.sw+Lo.gap)+Lo.sw/2,y:Lo.slotY+Lo.slotH/2}}
-function queuePos(k){return {x:Lo.tx+18+k*17,y:Lo.queueY}}
+function queuePos(k){return {x:Lo.tx+18+k*18,y:Lo.queueY}}
 
 function pop(text,x,y,o={}){S.pops.push({text,x,y,t:0,life:o.life||1.1,size:o.size||15,bg:o.bg||'#fffdf5',fg:o.fg||'#1b1f24'})}
 
@@ -214,7 +242,7 @@ function update(dt){
         const u=Math.min(1,(a.t-a.d1)/a.d2),e=ease(u),sc=slotCenter(v.slot);
         v.pose={x:lerp(a.mid.x,sc.x,e),y:lerp(a.mid.y,sc.y,e),a:angLerp(st.a,0,e),L:lerp(st.L,Lo.pl,e),W:lerp(st.W,Lo.pw,e)};
         if(u>=1){v.state='parked';const s=S.slots[v.slot];s.state='parked';
-          pop('Sakay na!',sc.x,Lo.slotY-2,{size:12,life:0.9})}
+          pop('Sakay na!',sc.x,sc.y+Lo.slotH*0.32,{size:12,life:0.9})}
       }
     }
   }
@@ -226,7 +254,7 @@ function update(dt){
     const i=S.slots.findIndex(s=>s&&s.state==='parked'&&s.v.color===col&&s.filled+s.incoming<s.v.cap);
     if(i>=0){
       S.qi++;S.qShift+=1;S.slots[i].incoming++;updateLeft();
-      const f=queuePos(0);S.fliers.push({color:col,x0:f.x,y0:f.y,slot:i,t:0,d:0.26});S.boardT=0.1;
+      const f=queuePos(0);S.fliers.push({color:col,x0:f.x,y0:f.y,slot:i,t:0,d:0.26,seed:S.qi-1});S.boardT=0.1;
     }
   }
   for(const f of S.fliers){
@@ -234,7 +262,7 @@ function update(dt){
     if(f.t>=f.d&&!f.done){
       f.done=true;const s=S.slots[f.slot];s.filled++;s.incoming--;
       const sc=slotCenter(f.slot);
-      if(s.filled===1||Math.random()<0.18)pop('Bayad po!',sc.x+(Math.random()-.5)*20,sc.y-8,{size:11,life:0.7,bg:'#2a9d4b',fg:'#fff'});
+      if(s.filled===1)pop('Bayad po!',sc.x,sc.y-8,{size:11,life:0.7,bg:'#2a9d4b',fg:'#fff'});
       if(s.filled===s.v.cap){s.state='departing';s.dt=0;pop('Puno na! Larga!',sc.x,sc.y,{size:13,bg:'#f4c20d'})}
     }
   }
@@ -294,8 +322,9 @@ function drawJeep(x,y,ang,Ln,Wd,ci,o={}){
     for(let i=0;i<cap;i++){
       const cx=(i%2?1:-1)*Wd*0.2,cy=roofTop+cell*(Math.floor(i/2)+0.5);
       ctx.beginPath();ctx.arc(cx,cy,rad,0,7);
-      ctx.fillStyle=i<o.filled?'#6b4329':'rgba(0,0,0,.22)';ctx.fill();
-      if(i<o.filled){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke()}
+      if(i<o.filled){const hh=((i+ci*7)*2654435761)>>>0;ctx.fillStyle=SKIN[hh%5];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();
+        ctx.fillStyle=HAIR[(hh>>4)%6];ctx.beginPath();ctx.arc(cx,cy,rad,Math.PI,2*Math.PI);ctx.fill()}
+      else{ctx.fillStyle='rgba(0,0,0,.22)';ctx.fill()}
     }
   }else{
     // direction arrow
@@ -322,9 +351,24 @@ function drawJeep(x,y,ang,Ln,Wd,ci,o={}){
   ctx.restore();
 }
 
-function drawPerson(x,y,ci,s=1){
-  ctx.fillStyle=ROUTES[ci].color;rr(x-5*s,y-1*s,10*s,12*s,4*s);ctx.fill();
-  ctx.fillStyle='#7a4a2c';ctx.beginPath();ctx.arc(x,y-5*s,4.2*s,0,7);ctx.fill();
+const SKIN=['#f1c9a5','#d9a47a','#b97a4f','#8d5a3b','#e8b48a'];
+const HAIR=['#1e1611','#3b2416','#5a3a22','#1e1611','#7a4b2a','#c9a24a'];
+function drawPerson(x,y,ci,s=1,seed=0){
+  const h=(seed*2654435761)>>>0,skin=SKIN[h%5],hair=HAIR[(h>>4)%6],style=(h>>8)%3;
+  // shirt with shoulders + outline for contrast
+  ctx.fillStyle=ROUTES[ci].color;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2*s;
+  ctx.beginPath();ctx.moveTo(x-6*s,y+11*s);ctx.lineTo(x-6*s,y+3*s);ctx.quadraticCurveTo(x-6*s,y-0.5*s,x-2.5*s,y-0.5*s);
+  ctx.lineTo(x+2.5*s,y-0.5*s);ctx.quadraticCurveTo(x+6*s,y-0.5*s,x+6*s,y+3*s);ctx.lineTo(x+6*s,y+11*s);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x-0.6*s,y+1*s,1.2*s,8*s);
+  if(style===1){ctx.fillStyle=hair;ctx.beginPath();ctx.arc(x,y-10.2*s,2.3*s,0,7);ctx.fill()} // bun on top, behind head
+  // head
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(x,y-5*s,4.6*s,0,7);ctx.fill();ctx.stroke();
+  // hair
+  ctx.fillStyle=hair;ctx.beginPath();ctx.arc(x,y-5.6*s,4.7*s,Math.PI*1.05,Math.PI*1.95);ctx.fill();
+  if(style===2){ctx.fillRect(x-4.7*s,y-6*s,1.6*s,4.5*s);ctx.fillRect(x+3.1*s,y-6*s,1.6*s,4.5*s)} // long hair
+  // eyes + smile
+  ctx.fillStyle='#1b1b1b';ctx.beginPath();ctx.arc(x-1.6*s,y-4.6*s,0.65*s,0,7);ctx.arc(x+1.6*s,y-4.6*s,0.65*s,0,7);ctx.fill();
+  ctx.strokeStyle='#7a3a2a';ctx.lineWidth=0.7*s;ctx.beginPath();ctx.arc(x,y-3.4*s,1.3*s,0.2*Math.PI,0.8*Math.PI);ctx.stroke();
 }
 
 function draw(){
@@ -336,9 +380,9 @@ function draw(){
   ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='800 10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText('TERMINAL · PILA',Lo.tx+10,Lo.ty+10);
   // queue
-  const maxShow=Math.max(4,Math.floor((Lo.tw-60)/17));
+  const maxShow=Math.max(4,Math.floor((Lo.tw-60)/18));
   for(let k=Math.min(maxShow,S.queue.length-S.qi)-1;k>=0;k--){
-    const q=queuePos(k+S.qShift);drawPerson(q.x,q.y,S.queue[S.qi+k]);
+    const q=queuePos(k+S.qShift);drawPerson(q.x,q.y,S.queue[S.qi+k],1,S.qi+k);
   }
   const rem=S.queue.length-S.qi-maxShow;
   if(rem>0){ctx.fillStyle='#fff';ctx.font='800 12px system-ui,sans-serif';ctx.textAlign='right';ctx.fillText('+'+rem,Lo.tx+Lo.tw-10,Lo.queueY)}
@@ -370,7 +414,7 @@ function draw(){
   // boarding passengers
   for(const f of S.fliers){
     const u=ease(Math.min(1,f.t/f.d)),c=slotCenter(f.slot);
-    drawPerson(lerp(f.x0,c.x,u),lerp(f.y0,c.y,u)-Math.sin(Math.PI*u)*18,f.color,1-u*0.3);
+    drawPerson(lerp(f.x0,c.x,u),lerp(f.y0,c.y,u)-Math.sin(Math.PI*u)*18,f.color,1-u*0.3,f.seed);
   }
   // callouts
   for(const p2 of S.pops){
@@ -396,10 +440,19 @@ function showOv(t,p,btns){
 }
 document.getElementById('restart').onclick=()=>{if(S&&!(ov.style.display==='flex'))startLevel(S.lv)};
 
-const first=!hasSave();
-startLevel(loadLv());
+function setMode(m){MODE=m;lsSet('jeepneyEscapeMode',m);startLevel(loadLv(m))}
+function pickMode(intro){
+  showOv(intro?'Sakay na! 🚙':'Choose mode',
+    (intro?'Tap a jeepney whose road is clear (follow its arrow). Passengers ride the jeepney with their color. Don\'t jam the terminal!\n\n':'')+
+    'Kids: big jeepneys, easy start. Normal: full board, tangled traffic, 4 terminal spots. Each mode saves its own level.',
+    [['Kids',()=>setMode('kids')],['Normal',()=>setMode('normal')]]);
+}
+document.getElementById('mode').onclick=()=>{if(ov.style.display!=='flex')pickMode(false)};
+const savedMode=lsGet('jeepneyEscapeMode');
+MODE=savedMode==='normal'?'normal':'kids';
+startLevel(loadLv(MODE));
 requestAnimationFrame(frame);
-if(first)showOv('Sakay na! 🚙','Tap a jeepney whose road is clear (follow its arrow). It drives to the terminal and passengers ride the jeepney with their color. Don\'t jam all the terminal spots!',[['Let\'s go',()=>{}]]);
+if(!savedMode)pickMode(true);
 </script>
 </body>
 </html>
