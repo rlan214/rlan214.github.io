@@ -158,13 +158,17 @@ function saveLv(n){lsSet(SAVE+'_'+MODE,String(n))}
 function startLevel(lv){
   const p=params(lv,MODE);const g=genLevel(lv,p,MODE);
   S={lv,p,veh:g.vehicles,queue:g.queue,qi:0,qShift:0,slots:Array(p.slots).fill(null),
-     occ:new Int16Array(p.rows*p.cols).fill(-1),fliers:[],pops:[],boardT:0.4,over:false};
+     occ:new Int16Array(p.rows*p.cols).fill(-1),fliers:[],pops:[],boardT:0.4,over:false,t0:null,tEnd:null,moved:false};
   for(const v of S.veh)for(const [r,c] of cellsOf(v))S.occ[r*p.cols+c]=v.id;
   document.getElementById('lvl').textContent='Level '+lv;document.getElementById('mode').textContent=MODE==='kids'?'Kids':'Normal';
   layout();updateLeft();
 }
 function cellsOf(v){const [dr,dc]=D[v.dir];const out=[];for(let i=0;i<v.len;i++)out.push([v.hr-dr*i,v.hc-dc*i]);return out}
-function updateLeft(){document.getElementById('left').textContent=(S.queue.length-S.qi)+' pasahero waiting'}
+function getN(k){return parseInt(lsGet(k+'_'+MODE))||0}
+function setN(k,v){lsSet(k+'_'+MODE,String(v))}
+function updateLeft(){document.getElementById('left').textContent='🔥 Streak '+getN('jeStreak')+' · Best '+getN('jeBestStreak')}
+function fmt(ms){const t=Math.floor(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function breakStreak(){if(getN('jeStreak')>0){setN('jeStreak',0);updateLeft()}}
 
 function layout(){
   const dpr=window.devicePixelRatio||1;
@@ -219,6 +223,7 @@ function onTap(px,py){
   const si=S.slots.indexOf(null);
   if(si<0){v.bump={t:0,dist:5};pop('Puno ang terminal!',W/2,Lo.slotY+Lo.slotH/2,{bg:'#e63946',fg:'#fff'});return}
   for(const [a,b] of cellsOf(v))S.occ[a*p.cols+b]=-1;
+  if(S.t0===null)S.t0=performance.now();S.moved=true;
   v.state='leaving';v.slot=si;
   S.slots[si]={v,filled:0,incoming:0,state:'arriving',dt:0};
   const off=steps+v.len*0.6+0.3;
@@ -278,14 +283,19 @@ function checkEnd(){
   if(S.veh.some(v=>v.state==='leaving'))return;
   if(S.slots.some(s=>s&&(s.state!=='parked'||s.incoming>0)))return;
   if(S.qi>=S.queue.length&&S.slots.every(s=>!s)){
-    S.over=true;saveLv(S.lv+1);
-    setTimeout(()=>showOv('Ayos! 🎉','Lahat nakasakay! Everyone got a ride.',[['Next level',()=>startLevel(S.lv+1)]]),500);return;
+    S.over=true;saveLv(S.lv+1);S.tEnd=performance.now();
+    const ms=S.tEnd-(S.t0||S.tEnd),key='jeBestTime_'+MODE+'_'+S.lv,prev=parseInt(lsGet(key))||0,nb=!prev||ms<prev;
+    if(nb)lsSet(key,String(Math.round(ms)));
+    const st=getN('jeStreak')+1;setN('jeStreak',st);const bs=Math.max(st,getN('jeBestStreak'));setN('jeBestStreak',bs);updateLeft();
+    const msg='Lahat nakasakay! Everyone got a ride.\n\nTime '+fmt(ms)+(nb?(prev?' 🏆 New best!':' 🏆'):' · Best '+fmt(prev))+
+      '\n🔥 Streak '+st+(st===bs&&st>1?' (Best ever!)':' · Best '+bs);
+    setTimeout(()=>showOv('Ayos! 🎉',msg,[['Next level',()=>startLevel(S.lv+1)]]),500);return;
   }
   if(S.slots.every(s=>s)&&S.qi<S.queue.length){
     const col=S.queue[S.qi];
     if(!S.slots.some(s=>s.v.color===col&&s.filled<s.v.cap)){
-      S.over=true;
-      setTimeout(()=>showOv('Siksikan na! 😵','The terminal is jammed — no jeepney for the next passenger. Try a different order.',[['Try again',()=>startLevel(S.lv)]]),500);
+      S.over=true;S.tEnd=performance.now();const lost=getN('jeStreak');breakStreak();
+      setTimeout(()=>showOv('Siksikan na! 😵','The terminal is jammed — no jeepney for the next passenger. Try a different order.'+(lost>1?'\n\nStreak of '+lost+' ended.':''),[['Try again',()=>startLevel(S.lv)]]),500);
     }
   }
 }
@@ -379,6 +389,8 @@ function draw(){
   ctx.fillStyle='#2a3038';rr(Lo.tx,Lo.ty,Lo.tw,Lo.tb-Lo.ty,16);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='800 10px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText('TERMINAL · PILA',Lo.tx+10,Lo.ty+10);
+  {const el=S.t0===null?0:((S.tEnd||performance.now())-S.t0),bt=parseInt(lsGet('jeBestTime_'+MODE+'_'+S.lv))||0;
+   ctx.textAlign='right';ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillText('⏱ '+fmt(el)+(bt?'  ·  Best '+fmt(bt):''),Lo.tx+Lo.tw-10,Lo.ty+10);ctx.textAlign='left'}
   // queue
   const maxShow=Math.max(4,Math.floor((Lo.tw-60)/18));
   for(let k=Math.min(maxShow,S.queue.length-S.qi)-1;k>=0;k--){
@@ -438,7 +450,7 @@ function showOv(t,p,btns){
   for(const [label,fn] of btns){const el=document.createElement('button');el.textContent=label;el.onclick=()=>{ov.style.display='none';fn()};b.appendChild(el)}
   ov.style.display='flex';
 }
-document.getElementById('restart').onclick=()=>{if(S&&!(ov.style.display==='flex'))startLevel(S.lv)};
+document.getElementById('restart').onclick=()=>{if(S&&!(ov.style.display==='flex')){if(S.moved&&!S.over)breakStreak();startLevel(S.lv)}};
 
 function setMode(m){MODE=m;lsSet('jeepneyEscapeMode',m);startLevel(loadLv(m))}
 function pickMode(intro){
