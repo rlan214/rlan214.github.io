@@ -26,7 +26,7 @@ canvas{position:fixed;left:0;touch-action:none;display:block}
 #card{background:#fffdf5;color:#1b1f24;border-radius:22px;padding:24px 22px;max-width:340px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.45);border:4px solid #f4c20d}
 #card h2{margin:0 0 8px;font-size:26px}
 #card p{margin:0 0 16px;line-height:1.45;font-size:16px;white-space:pre-line}
-#card .btns{display:flex;gap:10px;justify-content:center}
+#card .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -488,7 +488,8 @@ function pickMode(intro){
   showOv(intro?'Sakay na! 🚙':'Choose mode',
     (intro?'Tap a jeepney whose road is clear (follow its arrow). Passengers ride the jeepney with their color. Don\'t jam the terminal!\n\n':'')+
     'Kids: big jeepneys, easy start. Normal: full board, tangled traffic, 4 terminal spots. Each mode saves its own level.',
-    [['Kids',()=>setMode('kids')],['Normal',()=>setMode('normal')]]);
+    intro?[['Kids',()=>setMode('kids')],['Normal',()=>setMode('normal')]]
+         :[['Kids',()=>setMode('kids')],['Normal',()=>setMode('normal')],['↺ Level 1',()=>{if(confirm('Go back to Level 1 in '+modeName()+' mode? Your best streak and best times stay.')){lsSet(SAVE+'_'+MODE,'1');if(MODE==='kids')lsSet(SAVE,'1');setN('jeStreak',0);startLevel(1)}},false]]);
 }
 document.getElementById('snd').onclick=()=>{MUTED=!MUTED;lsSet('jeMute',MUTED?'1':'0');setSndIcon();if(!MUTED){ac();SFX.park()}};
 setSndIcon();
