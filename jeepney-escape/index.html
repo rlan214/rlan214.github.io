@@ -13,8 +13,9 @@
 html,body{margin:0;height:100%;background:#1b1f24;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #hud{position:fixed;top:0;left:0;right:0;padding:env(safe-area-inset-top) 12px 0;height:52px;display:flex;align-items:center;justify-content:space-between;background:#12161a;z-index:2;box-sizing:content-box}
 #title{font-weight:900;letter-spacing:.5px;font-size:15px;line-height:1.05}
-#right{display:flex;gap:8px}
-#mode{padding:9px 10px;font-size:14px}
+#right{display:flex;gap:6px}
+#mode{padding:9px 9px;font-size:13px}
+#snd,#restart{padding:9px 10px}
 #title span{color:#f4c20d}
 #mid{font-weight:700;font-size:14px;opacity:.9;text-align:center;line-height:1.15}
 #mid small{opacity:.7;font-weight:600}
@@ -32,7 +33,7 @@ canvas{position:fixed;left:0;touch-action:none;display:block}
 <div id="hud">
   <div id="title">JEEPNEY<br><span>ESCAPE</span></div>
   <div id="mid"><div id="lvl">Level 1</div><small id="left"></small></div>
-  <div id="right"><button class="ghost" id="mode">Kids</button><button class="ghost" id="restart" aria-label="Restart level">↻</button></div>
+  <div id="right"><button class="ghost" id="snd" aria-label="Sound on/off">🔊</button><button class="ghost" id="mode">Kids</button><button class="ghost" id="restart" aria-label="Restart level">↻</button></div>
 </div>
 <canvas id="cv"></canvas>
 <div id="ov"><div id="card"><h2 id="ovT"></h2><p id="ovP"></p><div class="btns" id="ovB"></div></div></div>
@@ -154,6 +155,35 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function loadLv(m){return Math.max(1,parseInt(lsGet(SAVE+'_'+m)||(m==='kids'?lsGet(SAVE):null))||1)}
 function saveLv(n){lsSet(SAVE+'_'+MODE,String(n))}
+// ---------- sound: soft synth blips, no files ----------
+let AC=null,MUTED=lsGet('jeMute')==='1';
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,o={}){
+  if(MUTED)return;const a=ac();if(!a)return;
+  const t=a.currentTime+(o.delay||0),os=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();
+  os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  lp.type='lowpass';lp.frequency.value=o.lp||2400;
+  const v=o.vol||0.06;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  os.connect(lp);lp.connect(g);g.connect(a.destination);os.start(t);os.stop(t+d+0.03);
+}
+const SFX={
+  go(){tone(170,0.2,{type:'triangle',to:380,vol:0.07,lp:900})},
+  bump(){tone(150,0.12,{type:'triangle',to:95,vol:0.08,lp:600})},
+  park(){tone(660,0.09,{vol:0.045});tone(880,0.11,{vol:0.045,delay:0.08})},
+  board(n){tone(720+n*35,0.045,{vol:0.022})},
+  horn(){for(const d of [0,0.17]){tone(392,0.12,{type:'square',vol:0.03,lp:1100,delay:d});tone(494,0.12,{type:'square',vol:0.025,lp:1100,delay:d})}},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,0.22,{type:'triangle',vol:0.06,delay:i*0.1}))},
+  lose(){[392,330,262].forEach((f,i)=>tone(f,0.28,{type:'triangle',vol:0.06,delay:i*0.18}))}
+};
+const GAME_URL='https://rlan214.github.io/jeepney-escape/';
+function shareText(t){
+  const full=t+'\n'+GAME_URL;
+  if(navigator.share){navigator.share({text:t,url:GAME_URL}).catch(()=>{});return}
+  const done=()=>pop('Copied! Paste it in a text 📋',W/2,Lo.slotY+Lo.slotH/2,{life:1.6});
+  try{navigator.clipboard.writeText(full).then(done,()=>prompt('Copy this:',full))}catch(e){prompt('Copy this:',full)}
+}
+function modeName(){return MODE==='kids'?'Kids':'Normal'}
+function setSndIcon(){document.getElementById('snd').textContent=MUTED?'🔇':'🔊'}
 
 function startLevel(lv){
   const p=params(lv,MODE);const g=genLevel(lv,p,MODE);
@@ -202,6 +232,7 @@ function queuePos(k){return {x:Lo.tx+18+k*18,y:Lo.queueY}}
 function pop(text,x,y,o={}){S.pops.push({text,x,y,t:0,life:o.life||1.1,size:o.size||15,bg:o.bg||'#fffdf5',fg:o.fg||'#1b1f24'})}
 
 // ---------- input ----------
+document.addEventListener('pointerdown',()=>{if(!MUTED)ac()},{passive:true});
 cv.addEventListener('pointerdown',e=>{
   const r=cv.getBoundingClientRect();onTap(e.clientX-r.left,e.clientY-r.top);
 });
@@ -217,13 +248,13 @@ function onTap(px,py){
   while(rr>=0&&rr<p.rows&&cc>=0&&cc<p.cols){const o=S.occ[rr*p.cols+cc];if(o>=0){blocker=o;break}steps++;rr+=dr;cc+=dc}
   const gp=gridPose(v);
   if(blocker>=0){
-    v.bump={t:0,dist:Math.min(steps*cs+3,cs*0.35)};S.veh[blocker].flash=1;
+    v.bump={t:0,dist:Math.min(steps*cs+3,cs*0.35)};S.veh[blocker].flash=1;SFX.bump();
     pop('Barado!',gp.x,gp.y-cs*0.3,{bg:'#e63946',fg:'#fff',size:14,life:0.8});return;
   }
   const si=S.slots.indexOf(null);
-  if(si<0){v.bump={t:0,dist:5};pop('Puno ang terminal!',W/2,Lo.slotY+Lo.slotH/2,{bg:'#e63946',fg:'#fff'});return}
+  if(si<0){v.bump={t:0,dist:5};SFX.bump();pop('Puno ang terminal!',W/2,Lo.slotY+Lo.slotH/2,{bg:'#e63946',fg:'#fff'});return}
   for(const [a,b] of cellsOf(v))S.occ[a*p.cols+b]=-1;
-  if(S.t0===null)S.t0=performance.now();S.moved=true;
+  if(S.t0===null)S.t0=performance.now();S.moved=true;SFX.go();
   v.state='leaving';v.slot=si;
   S.slots[si]={v,filled:0,incoming:0,state:'arriving',dt:0};
   const off=steps+v.len*0.6+0.3;
@@ -246,7 +277,7 @@ function update(dt){
       else{
         const u=Math.min(1,(a.t-a.d1)/a.d2),e=ease(u),sc=slotCenter(v.slot);
         v.pose={x:lerp(a.mid.x,sc.x,e),y:lerp(a.mid.y,sc.y,e),a:angLerp(st.a,0,e),L:lerp(st.L,Lo.pl,e),W:lerp(st.W,Lo.pw,e)};
-        if(u>=1){v.state='parked';const s=S.slots[v.slot];s.state='parked';
+        if(u>=1){v.state='parked';const s=S.slots[v.slot];s.state='parked';SFX.park();
           pop('Sakay na!',sc.x,sc.y+Lo.slotH*0.32,{size:12,life:0.9})}
       }
     }
@@ -265,10 +296,10 @@ function update(dt){
   for(const f of S.fliers){
     f.t+=dt;
     if(f.t>=f.d&&!f.done){
-      f.done=true;const s=S.slots[f.slot];s.filled++;s.incoming--;
+      f.done=true;const s=S.slots[f.slot];s.filled++;s.incoming--;if(s.filled<s.v.cap)SFX.board(s.filled);
       const sc=slotCenter(f.slot);
       if(s.filled===1)pop('Bayad po!',sc.x,sc.y-8,{size:11,life:0.7,bg:'#2a9d4b',fg:'#fff'});
-      if(s.filled===s.v.cap){s.state='departing';s.dt=0;pop('Puno na! Larga!',sc.x,sc.y,{size:13,bg:'#f4c20d'})}
+      if(s.filled===s.v.cap){s.state='departing';s.dt=0;SFX.horn();pop('Puno na! Larga!',sc.x,sc.y,{size:13,bg:'#f4c20d'})}
     }
   }
   S.fliers=S.fliers.filter(f=>!f.done);
@@ -289,13 +320,13 @@ function checkEnd(){
     const st=getN('jeStreak')+1;setN('jeStreak',st);const bs=Math.max(st,getN('jeBestStreak'));setN('jeBestStreak',bs);updateLeft();
     const msg='Lahat nakasakay! Everyone got a ride.\n\nTime '+fmt(ms)+(nb?(prev?' 🏆 New best!':' 🏆'):' · Best '+fmt(prev))+
       '\n🔥 Streak '+st+(st===bs&&st>1?' (Best ever!)':' · Best '+bs);
-    setTimeout(()=>showOv('Ayos! 🎉',msg,[['Next level',()=>startLevel(S.lv+1)]]),500);return;
+    setTimeout(()=>{SFX.win();showOv('Ayos! 🎉',msg,[['Share',()=>shareText('🚙 Jeepney Escape ('+modeName()+'): cleared Level '+S.lv+' in '+fmt(ms)+(nb?' — new best! 🏆':'')+(st>1?' 🔥 '+st+' wins in a row'+(st===bs?' (my best ever)':'')+'!':'')+' Sakay na — beat that!'),true],['Next level',()=>startLevel(S.lv+1)]])},500);return;
   }
   if(S.slots.every(s=>s)&&S.qi<S.queue.length){
     const col=S.queue[S.qi];
     if(!S.slots.some(s=>s.v.color===col&&s.filled<s.v.cap)){
       S.over=true;S.tEnd=performance.now();const lost=getN('jeStreak');breakStreak();
-      setTimeout(()=>showOv('Siksikan na! 😵','The terminal is jammed — no jeepney for the next passenger. Try a different order.'+(lost>1?'\n\nStreak of '+lost+' ended.':''),[['Try again',()=>startLevel(S.lv)]]),500);
+      setTimeout(()=>{SFX.lose();showOv('Siksikan na! 😵','The terminal is jammed — no jeepney for the next passenger. Try a different order.'+(lost>1?'\n\nStreak of '+lost+' ended.':''),[['Share',()=>shareText(lost>1?'😵 Siksikan na! My 🔥 '+lost+'-win streak in Jeepney Escape ('+modeName()+') ended on Level '+S.lv+'. Best ever: '+getN('jeBestStreak')+'. Think you can beat it?':'😵 Jeepney Escape ('+modeName()+') Level '+S.lv+' jammed my terminal! Best streak: '+getN('jeBestStreak')+'. Your turn — sakay na!'),true],['Try again',()=>startLevel(S.lv)]])},500);
     }
   }
 }
@@ -447,7 +478,7 @@ const ov=document.getElementById('ov');
 function showOv(t,p,btns){
   document.getElementById('ovT').textContent=t;document.getElementById('ovP').textContent=p;
   const b=document.getElementById('ovB');b.innerHTML='';
-  for(const [label,fn] of btns){const el=document.createElement('button');el.textContent=label;el.onclick=()=>{ov.style.display='none';fn()};b.appendChild(el)}
+  for(const [label,fn,keep] of btns){const el=document.createElement('button');el.textContent=label;if(keep)el.className='ghost';el.onclick=()=>{if(!keep)ov.style.display='none';fn()};b.appendChild(el)}
   ov.style.display='flex';
 }
 document.getElementById('restart').onclick=()=>{if(S&&!(ov.style.display==='flex')){if(S.moved&&!S.over)breakStreak();startLevel(S.lv)}};
@@ -459,6 +490,8 @@ function pickMode(intro){
     'Kids: big jeepneys, easy start. Normal: full board, tangled traffic, 4 terminal spots. Each mode saves its own level.',
     [['Kids',()=>setMode('kids')],['Normal',()=>setMode('normal')]]);
 }
+document.getElementById('snd').onclick=()=>{MUTED=!MUTED;lsSet('jeMute',MUTED?'1':'0');setSndIcon();if(!MUTED){ac();SFX.park()}};
+setSndIcon();
 document.getElementById('mode').onclick=()=>{if(ov.style.display!=='flex')pickMode(false)};
 const savedMode=lsGet('jeepneyEscapeMode');
 MODE=savedMode==='normal'?'normal':'kids';
