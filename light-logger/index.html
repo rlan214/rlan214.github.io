@@ -95,6 +95,7 @@ textarea{width:100%;height:120px;background:#111;color:var(--ink);border:1px sol
 </section>
 <div class="dim" style="margin:14px 2px"><button id="setupOpen" style="min-height:40px;font-size:14px">Setup code</button></div>
 
+<script src="/shared/voicepack.js"></script>
 <script>
 {
 const KEY='lightlog.v1';
@@ -146,15 +147,17 @@ function decision(state){
   const T=CFG.text,A=CFG.alt,M=CFG.main;
   const tbl=(state&&CFG.routes[state]&&Object.values(CFG.routes[state]).every(a=>a.length>=CFG.minSure))?CFG.routes[state]:CFG.routes.any;
   const j=tbl[M]||[],i=tbl[A]||[];
-  if(state==='red')return{go:T.right,say:T.sayRed,why:'Red at the decision light: the right turn usually skips the wait.',alt:true};
+  if(state==='red')return{go:T.right,say:CLIP.red,why:'Red at the decision light: the right turn usually skips the wait.',alt:true};
   if(!j.length||!i.length)return{go:'No call yet',say:'',why:'Need drives on both routes.'};
   const altBest=avg(i)<avg(j),n=j.length+i.length,sure=j.length>=CFG.minSure&&i.length>=CFG.minSure;
-  return{go:altBest?T.right:T.stay,say:altBest?T.sayRight:T.sayStay,alt:altBest,
+  return{go:altBest?T.right:T.stay,say:altBest?CLIP.right:CLIP.stay,alt:altBest,
     why:A+' avg '+mmss(avg(i))+' ('+i.length+') vs '+M+' '+mmss(avg(j))+' ('+j.length+')'+(sure?'':' · low confidence, '+n+' drives')};
 }
 function showAdv(kind,title,sub,warn){const a=$('adv');a.hidden=false;a.className='adv'+(warn?' warn':'');$('advK').textContent=kind;$('advT').textContent=title;$('advS').textContent=sub}
 let VOICE=false;try{VOICE=localStorage.getItem(KEY+'.voice')==='1'}catch(e){}
-function speak(t){if(!VOICE)return;try{if(!t||!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const VP_BASE='/light-logger/audio/',VP_ID='jarvis',CLIP={right:'Turn right.',stay:'Stay straight.',red:"Light is red. Turn right if it's allowed."};
+function vpLoad(){try{if(window.VoicePack){VoicePack.unlock();VoicePack.load(VP_BASE,VP_ID)}}catch(e){}}
+function speak(t){if(!VOICE||!t)return;try{if(window.VoicePack&&VoicePack.play(t,VP_BASE,VP_ID)!==false)return}catch(e){}try{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function bigFlash(text,color){const f=$('bigflash');f.textContent=text;f.style.background=color;f.hidden=false;clearTimeout(bigFlash.t);bigFlash.t=setTimeout(()=>f.hidden=true,4000)}
 function inWindow(){const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');return hm>=CFG.window[0]&&hm<=CFG.window[1]}
 const inBox=(p,z)=>p.lat<z.latMax&&p.lat>z.latMin&&p.lon>z.lonMin&&p.lon<z.lonMax;
@@ -173,7 +176,7 @@ function advise(){
     const seen=[...cur.taps].reverse().find(x=>x.lat&&inBox(x,{latMin:Z.latMin-0.0006,latMax:Z.latMax,lonMin:Z.lonMin,lonMax:Z.lonMax+0.0003}));
     const pr=predict(L2),state=seen?(seen.kind==='G'?'green':'red'):(pr?pr.state:null);
     const a=decision(state);
-    showAdv(L2.name+' · light '+(seen?'seen '+state:pr?'est. '+state+' ~'+Math.round(pr.left)+' s':'unknown, tap what you see'),a.go,a.why,!state);
+    showAdv(L2.name+' · light '+(seen?'seen '+state:pr?'est. '+state+' ~'+Math.round(pr.left)+' s':'unknown, tap it if the road is calm'),a.go,a.why,!state);
     if(last.lat<Z.callLat&&(cur.spokeMaple||0)<2&&(cur.spokeMaple===undefined||cur.spokeGo!==a.go)){
       cur.spokeMaple=(cur.spokeMaple||0)+1;cur.spokeGo=a.go;speak(a.say);
       bigFlash(a.go,a.alt===undefined?'var(--a)':a.alt?'var(--g)':'#2f6fe0');
@@ -188,7 +191,7 @@ const placeOf=(p,r=R)=>!p?null:(CFG&&dist(p,CFG.home)<(r===R?600:r))?'home':(CFG
 function viaOf(tr){if(!CFG)return '';for(const [n,q] of CFG.via)if(tr.some(p=>dist(p,q)<80))return n;const d=CFG.viaDefault;return d&&tr.some(p=>dist(p,d[1])<80)?d[0]:''}
 function classify(d){const tr=d.track;if(!tr.length)return 'unknown';const a=placeOf(tr[0])||'other',b=placeOf(tr[tr.length-1])||'other',v=viaOf(tr);return a+'-to-'+b+(v?' via '+v:'')}
 /* setup code + voice switch */
-function paintSetup(){$('setupCard').hidden=!!CFG&&!$('setupCard').dataset.open;$('setupState').textContent=CFG?'Setup loaded (updated '+(CFG.updated||'?')+'). Paste a new code to replace it.':'No setup yet: paste the setup code Claude gave you. Logging works without it, but no route tags or Maple call.';$('voiceBtn').textContent='Voice: '+(VOICE?'on':'off')}
+function paintSetup(){$('setupCard').hidden=!!CFG&&!$('setupCard').dataset.open;$('setupState').textContent=CFG?'Setup loaded (updated '+(CFG.updated||'?')+'). Paste a new code to replace it.':'No setup yet: paste the setup code Claude gave you. Logging works without it, but no route tags or Maple call.';$('voiceBtn').textContent='Voice: '+(VOICE?'on (pauses music)':'off')}
 $('setupSave').onclick=()=>{
   const raw=$('setupIn').value.trim();if(!raw)return;
   try{const txt=raw.startsWith('{')?raw:decodeURIComponent(escape(atob(raw.replace(/\s+/g,''))));const c=JSON.parse(txt);if(!c.home||!c.lights)throw 0;
@@ -196,7 +199,7 @@ $('setupSave').onclick=()=>{
   catch(e){$('setupState').textContent='That code did not read. Copy the whole code and try again.'}
 };
 $('setupOpen').onclick=()=>{$('setupCard').dataset.open='1';$('setupCard').hidden=false;$('setupCard').scrollIntoView({behavior:'smooth'})};
-$('voiceBtn').onclick=()=>{VOICE=!VOICE;try{localStorage.setItem(KEY+'.voice',VOICE?'1':'0')}catch(e){}paintSetup();if(VOICE)speak('Voice on. It may pause your music.')};
+$('voiceBtn').onclick=()=>{VOICE=!VOICE;try{localStorage.setItem(KEY+'.voice',VOICE?'1':'0')}catch(e){}paintSetup();if(VOICE){vpLoad();speak('Voice on.')}};
 paintSetup();
 const label=r=>({'school':'To school','home-usual':'Home · usual','home-shortcut':'Home · shortcut'}[r])||String(r||'?').replace(/-to-/,' → ');
 function paintWork(){$('workBtn').textContent=WORK?'Work spot saved · reset':'Set Work spot here'}
@@ -211,6 +214,7 @@ $('workBtn').onclick=()=>{
 function beginWatch(){watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:15000});wakeOn();['gBtn','rBtn','stopBtn'].forEach(i=>$(i).disabled=false);$('startBtn').disabled=true;renderLog()}
 $('startBtn').onclick=()=>{
   try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch(e){}
+  if(VOICE)vpLoad();
   if(!('geolocation' in navigator)){alertBox('No GPS in this browser');return}
   cur={id:Date.now(),start:Date.now(),day:new Date().toLocaleDateString('en-CA'),dow:new Date().toLocaleDateString('en-US',{weekday:'short'}),taps:[],track:[]};
   save_cur();beginWatch();
