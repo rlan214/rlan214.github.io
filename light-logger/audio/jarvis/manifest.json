@@ -1,0 +1,9 @@
+{
+ "name": "Jarvis",
+ "phrases": {
+  "turn right": "turn-right-79a6f5.mp3",
+  "stay straight": "stay-straight-1a7d52.mp3",
+  "light is red turn right if it's allowed": "light-is-red-turn-right-if-its-allowed-1cf07a.mp3",
+  "voice on": "voice-on-edc070.mp3"
+ }
+}
