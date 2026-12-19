@@ -117,6 +117,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 td.mono{white-space:nowrap}
+body.typing nav.tabs{display:none}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tab{background:none;border:none;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1261,4 +1262,16 @@ $("#tStop").onclick=()=>{ clearInterval(tInt); $("#timer").hidden=true };
 render();
 </script>
 
+<script>
+/* iOS keyboard fix: hide the bottom tab bar while typing, then snap it back to the bottom when the keyboard closes */
+(function(){
+  const isField=el=>el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&el.type!=="file";
+  document.addEventListener("focusin",e=>{ if(isField(e.target)) document.body.classList.add("typing") });
+  document.addEventListener("focusout",()=>{ setTimeout(()=>{
+    if(isField(document.activeElement)) return;
+    document.body.classList.remove("typing");
+    window.scrollTo(window.scrollX, window.scrollY+1); window.scrollTo(window.scrollX, window.scrollY-1);
+  },120) });
+})();
+</script>
 </body></html>
