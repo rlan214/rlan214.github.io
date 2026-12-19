@@ -442,12 +442,12 @@ const BENCH_ANG={1:"flat",2:"~15-20°",3:"~30°",4:"~45°",5:"~65-70°",6:"uprig
 const BENCH_RULES=[
  [6,/^Seated (Dumbbell Curl|Hammer Curls|Dumbbell Overhead Extension|Mid-Chest Cable Fly)$/],
  [5,/Seated (Dumbbell Shoulder Press|Neutral-Grip DB Press)|^Neutral-Grip DB Press/],
- [4,/Chest-Supported (DB|Dumbbell)|Dumbbell Chest-Supported|Spider Curls|Lying Incline Lateral Raise/],
- [3,/^Incline Dumbbell (Press|Curl|Overhead Extension)$|^Prone [YT] Raise$|^Dumbbell Face Pulls$|^Incline Barbell Skullcrushers$/],
+ [4,/Spider Curls|Lying Incline Lateral Raise/],
+ [3,/Chest-Supported (DB|Dumbbell)|Dumbbell Chest-Supported|^Incline Dumbbell (Press|Curl|Overhead Extension)$|^Prone [YT] Raise$|^Dumbbell Face Pulls$|^Incline Barbell Skullcrushers$/],
  [2,/^Low Incline (Dumbbell|Barbell) Press$/],
  [1,/^Flat Dumbbell Press$|^Dumbbell Fly$|^Close-Grip (DB|Dumbbell|Bench) Press$|^Dumbbell Pullovers$|^Single-Arm Dumbbell (Row|Rear Delt Row)$|^Kneeling One-Arm Dumbbell Delt Row$|Reverse Hyperextensions|Single-Leg Hip Thrust|^(Dumbbell|Barbell) Hip Thrust$|^Barbell Bench Press$|^Seated Dumbbell Lateral Raise$|^Dumbbell Lying Leg Curl$|^Weighted Step-Ups$|Bulgarian Split Squat|^Dumbbell Reverse Fly$|^Seated Face Pulls$/]
 ];
-const BENCH_NOTE={"Seated Dumbbell Shoulder Press":"go to notch 6 only if it feels like chest press","Seated Neutral-Grip DB Press (shoulder friendly)":"go to notch 6 only if it feels like chest press","Seated Dumbbell Lateral Raise":"sit on the end","Weighted Step-Ups":"step onto the flat bench","Dumbbell Single-Leg Hip Thrust":"upper back on the edge","(Weighted) Single-Leg Hip Thrust":"upper back on the edge","Seated Mid-Chest Cable Fly":"bench in front of the cable","Dumbbell Reverse Fly":"sit on the end, chest to thighs","Seated Face Pulls":"sit facing the cable","Weighted Single-Leg Hip Thrust":"upper back on the edge","Dumbbell Hip Thrust":"upper back on the edge","Barbell Hip Thrust":"upper back on the edge","Chest-Supported Dumbbell Row (lat focused)":"too much on your chest? drop to notch 3","Dumbbell Chest-Supported Row (mid/upper back)":"too much on your chest? drop to notch 3"};
+const BENCH_NOTE={"Seated Dumbbell Shoulder Press":"go to notch 6 only if it feels like chest press","Seated Neutral-Grip DB Press (shoulder friendly)":"go to notch 6 only if it feels like chest press","Seated Dumbbell Lateral Raise":"sit on the end","Weighted Step-Ups":"step onto the flat bench","Dumbbell Single-Leg Hip Thrust":"upper back on the edge","(Weighted) Single-Leg Hip Thrust":"upper back on the edge","Seated Mid-Chest Cable Fly":"bench in front of the cable","Dumbbell Reverse Fly":"sit on the end, chest to thighs","Seated Face Pulls":"sit facing the cable","Weighted Single-Leg Hip Thrust":"upper back on the edge","Dumbbell Hip Thrust":"upper back on the edge","Barbell Hip Thrust":"upper back on the edge"};
 function benchFor(n){ const r=BENCH_RULES.find(([,re])=>re.test(n)); if(!r) return ""; const extra=/Bulgarian/.test(n)?"back foot on the flat bench":(BENCH_NOTE[n]||""); return "Bench: notch "+r[0]+" · "+BENCH_ANG[r[0]]+(extra?" · "+extra:"") }
 /* knee mode > manual swap > dumbbell mode > missing gear > original */
 function resolveName(e){
@@ -1191,7 +1191,7 @@ function rmOut(e1){ if(!e1) return `<p class="small muted">Enter a set you took 
 
 /* ===================== EVENTS ===================== */
 document.addEventListener("click",async ev=>{
-  const t=ev.target.closest("button"); if(!t) return;
+  const t=ev.target.closest("a")?null:ev.target.closest("button,[data-open]"); if(!t) return;
   if(t.dataset.tab){ ui.tab=t.dataset.tab; try{localStorage.setItem("shredcoach.tab",ui.tab)}catch(e){} render(); window.scrollTo(0,0); return }
   if(t.dataset.day){ ui.day=t.dataset.day; render(); return }
   if(t.dataset.ck){ const id="day-"+ui.day; const r=get(id); r.c=r.c||{}; r.c[t.dataset.ck]=!r.c[t.dataset.ck]; put(id,r); render(); return }
