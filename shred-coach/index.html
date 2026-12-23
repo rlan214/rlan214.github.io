@@ -136,6 +136,52 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surf
 .done-badge+.play{margin-left:6px}
 .play svg{width:16px;height:16px;fill:var(--accent);margin-left:2px}
 .play:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Quick workouts */
+.qcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer}
+.qcard .qt1{font-family:var(--display);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.03em;line-height:1.1}
+.qcard .qs{font-size:13px;color:var(--muted);margin-top:3px}
+.qcard .go{margin-left:auto;font-family:var(--mono);color:var(--muted);font-size:18px}
+.qcard.sl{background:#071226;border-color:#2aa8e0;color:#cfeaff;box-shadow:0 0 12px rgba(57,198,255,.25)}
+.qcard.sl .qt1{font-family:var(--mono);font-size:16px;color:#8fe1ff;text-transform:none}
+.qcard.sl .qs{color:#8fb7cf}
+.qrow{display:grid;grid-template-columns:1fr auto 36px;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.qrow:first-child{border-top:none}
+.qrow .qn{font-weight:700;line-height:1.2}
+.qrow .qm{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px;font-weight:500}
+.qrow .qc{font-size:13px;color:var(--muted);font-weight:400;margin-top:3px}
+.qin{display:flex;gap:4px}
+.qin input{width:54px;text-align:center;font-family:var(--mono);padding:8px 4px}
+.qrow .play{margin-left:0}
+.knote{border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;background:var(--warn-soft);color:var(--warn)}
+.bigstart{width:100%;padding:16px;font-size:18px;font-family:var(--display);text-transform:uppercase;letter-spacing:.05em}
+.qhead .big{font-family:var(--display);font-weight:800;font-size:30px;line-height:1;text-transform:uppercase}
+.sthead{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;margin-top:6px}
+/* full-screen interval timer */
+.qt{position:fixed;inset:0;z-index:30;background:#16191d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));gap:6px;transition:background .25s}
+.qt.work{background:#c23d17}.qt.rest{background:#17723f}.qt.emr{background:#17723f}.qt.done{background:#1f8a4c}
+.qt .qtTop{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qt .qtName{font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.05em;opacity:.85;text-align:left}
+.qt button{background:rgba(255,255,255,.18);color:#fff;border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:16px;cursor:pointer}
+.qt .qtCtr{font-family:var(--mono);font-size:15px;opacity:.85}
+.qt .qtPh{font-family:var(--display);font-weight:800;font-size:44px;letter-spacing:.08em}
+.qt .qtTime{font-family:var(--mono);font-weight:700;font-size:min(30vw,150px);line-height:1}
+.qt .qtMove{font-family:var(--display);font-weight:800;font-size:34px;line-height:1.05;text-transform:uppercase;max-width:640px}
+.qt .qtSub{font-size:17px;opacity:.9;min-height:1.4em}
+.qt .qtNext{font-size:16px;opacity:.85;margin-top:8px}
+.qt .qtCtl{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+.qt .qtTot{font-family:var(--mono);font-size:13px;opacity:.7}
+/* Solo Leveling one-move-at-a-time screen */
+.qt.pu{background:#3b1f6b}.qt.ultra{background:linear-gradient(160deg,#c23d17,#e3a94a)}
+.qt .qtCtl.sl{flex-direction:column;align-items:center;width:100%}
+.qt .slbig{width:100%;max-width:380px;padding:20px;font-size:26px;font-family:var(--display);text-transform:uppercase;letter-spacing:.05em;background:#fff;color:#16191d;border-radius:16px}
+.qt .slreps{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px}
+.qt .slreps input{width:150px;font-size:64px;line-height:1;text-align:center;font-family:var(--mono);font-weight:700;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.45);color:#fff;border-radius:16px;padding:6px}
+.qt .slreps button{width:58px;height:58px;font-size:30px;padding:0}
+.qin.wrap{flex-wrap:wrap;justify-content:flex-end;max-width:176px}
+.modal{position:fixed;inset:0;z-index:31;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}
+.modal .card{max-width:460px;width:100%;max-height:80vh;overflow:auto}
+button.sub{background:none;border:0;padding:0;cursor:pointer;text-align:left;font-family:var(--body)}
+.offl{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));z-index:20;background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
@@ -143,7 +189,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surf
   <header class="top">
     <div>
       <div class="brand">Shred<b>Coach</b></div>
-      <div class="sub" id="hdrSub">SHRED 2.0</div>
+      <button type="button" class="sub" id="hdrSub" data-whatsnew="1" aria-label="App version, tap for what's new">SHRED 2.0</button>
     </div>
     <span class="pill" id="weekPill">Week 1</span>
   </header>
@@ -156,6 +202,20 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surf
   <button id="tStop" type="button">Done</button>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="offl" id="offl" hidden>Offline: saved on this phone, will sync</div>
+<div class="qt" id="qt" hidden role="dialog" aria-label="Interval timer">
+  <div class="qtTop"><span class="qtName" id="qtName"></span><button type="button" id="qtX" aria-label="Stop timer">✕</button></div>
+  <div class="qtCtr" id="qtCtr"></div>
+  <div class="qtPh" id="qtPh"></div>
+  <div class="qtTime" id="qtTime">0:00</div>
+  <div class="qtMove" id="qtMove"></div>
+  <div class="qtSub" id="qtSub"></div>
+  <div class="qtNext" id="qtNext"></div>
+  <div class="qtCtl"><button type="button" id="qtEm" hidden>Done → rest</button><button type="button" id="qtPause">Pause</button><button type="button" id="qtSkip">Skip ›</button></div>
+  <div class="qtTot" id="qtTot"></div>
+</div>
+<div class="qt" id="slrun" hidden role="dialog" aria-label="Solo Leveling workout"></div>
+<div class="modal" id="newpop" hidden role="dialog" aria-label="What's new"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <nav class="tabs" aria-label="Sections">
@@ -166,6 +226,24 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surf
 </nav>
 
 <script>
+/* ===================== APP VERSION =====================
+   Bump on every pushed change: fixes +0.0.1, features/workouts +0.1. Also add a WHATS_NEW entry (newest first).
+   The service worker is registered as sw.js?v=APP_VER and names its cache after it, so phones update cleanly. */
+const APP_VER="2.1";
+const WHATS_NEW=[
+ {v:"2.1",d:"Dec 23, 2026",items:[
+  "New Quick section on the Train tab, next to Abs, Prehab and No equipment (not in the weekly schedule).",
+  "Scientific 7-Minute: 12 moves, 30 s on / 10 s off, repeat ×1-3, optional towel door row.",
+  "Solo Leveling: 3 supersets × 3 rounds, one move per screen with a big Next button. Plus Ultra adds 2 more rounds and earns a badge. Resumes where you left off.",
+  "10-Min Pareto: 5 stations, gear picker 1-4 plus Power mode, row swap, nudge to try Gear 4.",
+  "EMOM 12: set your reps per move; 3 moves × 4 rounds in knee mode.",
+  "Minimalist 15: hard supersets with the usual progression advice.",
+  "Full-screen interval timer with WORK/REST, next move, round counter, beep and vibrate.",
+  "Skip lower body (knee) works in every Quick workout and uses your Knee mode switch.",
+  "Works offline: the app opens and logs with no internet, and shows an Offline note.",
+  "App version under the title. Tap it to see this list."]}
+];
+function showNew(){ const el=$("#newpop"); el.innerHTML=`<div class="card stack"><div class="row between"><h3>What's new</h3><button type="button" class="btn sm ghost" data-newx="1">Close</button></div>${WHATS_NEW.map(w=>`<div><div class="label">v${w.v} · ${w.d}</div><ul class="small" style="margin:6px 0 0;padding-left:20px">${w.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>`; el.hidden=false }
 /* ===================== PROGRAM DATA — Built With Science Intermediate SHRED 2.0 ===================== */
 /* default cues per exercise (from the workout PDFs' notes) */
 const CUE = {
@@ -446,7 +524,7 @@ const BENCH_RULES=[
  [4,/Spider Curls|Lying Incline Lateral Raise/],
  [3,/Chest-Supported (DB|Dumbbell)|Dumbbell Chest-Supported|^Incline Dumbbell (Press|Curl|Overhead Extension)$|^Prone [YT] Raise$|^Dumbbell Face Pulls$|^Incline Barbell Skullcrushers$/],
  [2,/^Low Incline (Dumbbell|Barbell) Press$/],
- [1,/^Flat Dumbbell Press$|^Dumbbell Fly$|^Close-Grip (DB|Dumbbell|Bench) Press$|^Dumbbell Pullovers$|^Single-Arm Dumbbell (Row|Rear Delt Row)$|^Kneeling One-Arm Dumbbell Delt Row$|Reverse Hyperextensions|Single-Leg Hip Thrust|^(Dumbbell|Barbell) Hip Thrust$|^Barbell Bench Press$|^Seated Dumbbell Lateral Raise$|^Dumbbell Lying Leg Curl$|^Weighted Step-Ups$|Bulgarian Split Squat|^Dumbbell Reverse Fly$|^Seated Face Pulls$/]
+ [1,/^Flat Dumbbell Press$|^Dumbbell Fly$|^Close-Grip (DB|Dumbbell|Bench) Press$|^Dumbbell Pullovers$|^Single-Arm Dumbbell (Row|Rear Delt Row)$|^Kneeling One-Arm Dumbbell Delt Row$|Reverse Hyperextensions|Single-Leg Hip Thrust|^(Dumbbell|Barbell) Hip Thrust$|^Barbell Bench Press$|^Seated Dumbbell Lateral Raise$|^Dumbbell Lying Leg Curl$|^Weighted Step-Ups$|Bulgarian Split Squat|^Dumbbell Reverse Fly$|^Seated Face Pulls$|^One-Arm Dumbbell Row$/]
 ];
 const BENCH_NOTE={"Seated Dumbbell Shoulder Press":"go to notch 6 only if it feels like chest press","Seated Neutral-Grip DB Press (shoulder friendly)":"go to notch 6 only if it feels like chest press","Seated Dumbbell Lateral Raise":"sit on the end","Weighted Step-Ups":"step onto the flat bench","Dumbbell Single-Leg Hip Thrust":"upper back on the edge","(Weighted) Single-Leg Hip Thrust":"upper back on the edge","Seated Mid-Chest Cable Fly":"bench in front of the cable","Dumbbell Reverse Fly":"sit on the end, chest to thighs","Seated Face Pulls":"sit facing the cable","Weighted Single-Leg Hip Thrust":"upper back on the edge","Dumbbell Hip Thrust":"upper back on the edge","Barbell Hip Thrust":"upper back on the edge"};
 function benchFor(n){ const r=BENCH_RULES.find(([,re])=>re.test(n)); if(!r) return ""; const extra=/Bulgarian/.test(n)?"back foot on the flat bench":(BENCH_NOTE[n]||""); return "Bench: notch "+r[0]+" · "+BENCH_ANG[r[0]]+(extra?" · "+extra:"") }
@@ -600,6 +678,355 @@ const EXTRA = {
  shoulder3:{name:"Shoulder strength",ex:[X("Side-Lying Dumbbell External Rotation",3,"12-20/side",45,"Towel under the elbow, 2-5 lb, rotate up slowly. Mild ache ≤3/10 that's gone by tomorrow is OK; sharp pain = stop."),X("Band Internal Rotation (strength)",3,"12-20/side",45,"Cable or band at elbow height, arm at your side, rotate in."),X("Rope Face Pulls (light)",3,"12-20",45,"Cable with rope at face height, finish with hands rotated back. Light, slow."),X("Prone Y Raise",2,"12-20",45,"Chest down on the incline bench, 2-5 lb, thumbs up, raise into a Y."),X("Prone T Raise",2,"12-20",45,"Chest down on the incline bench, 2-5 lb, arms straight out to the sides."),X("Thumbs-Up Scaption",2,"12-20",45,"Arms ~30° in front of your body, thumbs up, only to shoulder height. Never thumbs-down (empty can)."),X("Push-Up Plus",2,"12-20",45,"At the top, push further so your shoulder blades spread apart. Knees down is fine.")]},
  prehab:{name:"Prehab (5 min)",ex:[X("(Weighted) Prone Arm Circles",2,"10-15",45),X("Wall Slides",2,"10-15",45),X("Banded Hip Abductions",2,"10-15",45,"Mini-band at knees. One set leaning forward, one leaning back."),X("Dead Hang",1,"10-60s",45)]}
 };
+/* ===================== PLYO RAMP =====================
+   Stages 1-3 are a build-up written by Claude (not a BWS or Beachbody program). Stage 4 is P90X Plyometrics split into two ~30 min days.
+   Stages 3 and 4 stay locked until every box is ticked. Weight box logs knee pain 0-10 instead of lb. */
+const PV="Follow the video. ", ONE="Lands on one leg. ";
+Object.assign(EXTRA,{
+ plyo1:{name:"Plyo 1 · Supported landings",plyo:1,ex:[
+  X("Supported Snap-Down",3,"5",60,"Hold the rack. Rise tall on your toes, drop fast into a quarter squat, freeze 2 seconds. Knees over toes, weight even on both feet."),
+  X("Fast-Up Slow-Down Calf Raise",3,"12",45,"Two legs. Up quick, 3 seconds down. Hold something for balance."),
+  X("Band-Assisted Mini Hops",3,"8",60,"Hold a band hung from the pull-up bar so it takes some of your weight. Hop just off the floor on two feet, land quiet."),
+  X("Snap-Down (hands free)",2,"5",60,"Same as the first move without holding on. Skip it if you shift to your good leg.")]},
+ plyo2:{name:"Plyo 2 · Low two-leg hops",plyo:2,ex:[
+  X("Supported Snap-Down",2,"5",45,"Warm-up sets. Same landing you want on every hop."),
+  X("Pogo Hops",2,"10",60,"Two feet, ankles do the work, knees soft. Only an inch or two off the floor."),
+  X("Low Hop and Stick",3,"5",60,"Small two-leg hop, land quiet in a quarter squat, freeze 2 seconds."),
+  X("Side-to-Side Line Hops",2,"8",60,"Two feet over a line on the floor. Small and controlled, not fast."),
+  X("Short Forward Hop and Stick",2,"5",60,"About a foot forward, freeze the landing, walk back.")]},
+ plyo3:{name:"Plyo 3 · Bigger jumps",plyo:3,ex:[
+  X("Low Hop and Stick",2,"5",45,"Warm-up sets."),
+  X("Squat Jump and Stick",3,"5",90,"Quarter-to-half squat, jump, land quiet and freeze 2 seconds."),
+  X("Low Box Jump",3,"5",90,"6-12 inch sturdy step. Land soft on top, then step down. Never jump down."),
+  X("Small Skater Bound and Stick",2,"5/side",90,ONE+"Short sideways bound, freeze 2 seconds before the next one."),
+  X("Single-Leg Mini Hop and Stick",2,"5/leg",90,ONE+"Barely off the floor. If the two sides look different, stay on two legs.")]},
+ plyo4a:{name:"P90X Plyo · Day A",plyo:4,vid:"Warm-up from the start to 10:15 → blocks 1-2 from 10:15 to 26:00 → skip to the cool-down at 54:00",ex:[
+  X("Jump Squats",2,"30s",15,PV+"Go lower-impact any time: squat and rise to your toes instead of jumping.","A1"),
+  X("Run-Stance Squats",2,"30s",15,PV+"Staggered running stance, squat low.","A2"),
+  X("Airborne Heisman",2,"30s",15,ONE+"Leap side to side, opposite knee up.","A3"),
+  X("Swing Kicks",2,"60s",30,"Swing one leg over a stool or chair, then the other way. Lower the target or skip the stool.","A4"),
+  X("Squat Reach Jumps",2,"30s",15,PV+"Squat, reach down, jump and reach up.","B1"),
+  X("Squat Switch Pickups",2,"30s",15,PV+"Reach for the floor, switch sides.","B2"),
+  X("Double Airborne Heisman",2,"30s",15,ONE+"Same as the Heisman with two steps across.","B3"),
+  X("Circle Run",2,"60s",30,"Jog a small circle, change direction halfway.","B4")]},
+ plyo4b:{name:"P90X Plyo · Day B",plyo:4,vid:"Warm-up from the start to 10:15 → jump to 26:25, blocks 3-4 to 41:55 → skip to the cool-down at 54:00",ex:[
+  X("Jump Knee Tucks",2,"30s",15,PV+"One of the hardest landings here. Swap in squat jumps if your knee complains.","A1"),
+  X("Mary Katherine Lunges",2,"30s",15,"Jumping lunges, switch legs in the air. Heavy load on the front knee: step instead of jumping at first.","A2"),
+  X("Leapfrog Squats",2,"30s",15,"Stay low, short hops forward and back.","A3"),
+  X("Twist Combo",2,"30s",30,PV+"Twisting hops, feet together.","A4"),
+  X("Rock Star Hops",2,"30s",15,PV+"Hop and kick your heels up behind you.","B1"),
+  X("Gap Jumps",2,"30s",15,ONE+"Leap across an imaginary gap. Start short.","B2"),
+  X("Squat Jacks",2,"30s",15,"Jumping jack feet, stay in a squat, hands behind your head.","B3"),
+  X("Military March",2,"60s",30,"March with straight-leg kicks. Easy on the knee, use it to recover.","B4")]}
+});
+const PLYO_KEYS=[["plyo1","1 · Supported"],["plyo2","2 · Low hops"],["plyo3","3 · Bigger jumps"],["plyo4a","4 · P90X Day A"],["plyo4b","4 · P90X Day B"]];
+const PLYO_NEED=6;
+const PLYO_GATES={
+ 3:{prev:"plyo2",pn:2,items:[["pt3","My PT or surgeon cleared bigger and single-leg jumps"],["str3","My PT tested me: quad and hamstring at least 80% of the other leg"],["calm3","No swelling or extra knee pain the morning after Stage 2"]]},
+ 4:{prev:"plyo3",pn:3,items:[["pt4","My PT or surgeon cleared full-impact workouts"],["str4","My PT tested me: quad and hamstring at least 90% of the other leg"],["hop4","Single-leg hop tests at least 90% of the other leg"],["calm4","No swelling or extra knee pain the morning after Stage 3"]]}};
+function plyoCount(k){ let n=0; for(const id in S.data) if(/^day-/.test(id)&&((S.data[id]||{}).c||{})["x_"+k]) n++; return n }
+function plyoLocked(k){ const G=PLYO_GATES[EXTRA[k].plyo]; if(!G) return false; const g=settings().plyoGate||{}; return !G.items.every(([id])=>g[id])||plyoCount(G.prev)<PLYO_NEED||(EXTRA[k].plyo===4&&plyoLocked("plyo3")) }
+function plyoYesterday(){ const d=new Date(); d.setDate(d.getDate()-1); const c=(get("day-"+ymd(d)).c)||{}; return Object.keys(c).some(k=>c[k]&&/^x_plyo/.test(k)) }
+function plyoHead(k){
+  const w=EXTRA[k], G=PLYO_GATES[w.plyo], g=settings().plyoGate||{}, lk=plyoLocked(k);
+  let h=`<div class="seg" style="margin-top:10px">${PLYO_KEYS.map(([x,l])=>`<button type="button" class="${x===k?"on":""}" data-pstage="${x}">${plyoLocked(x)?"🔒 ":""}${l}</button>`).join("")}</div>`;
+  h+=`<div class="banner" style="margin-top:12px">Stop if your knee goes over 2/10 pain. Swelling or extra pain the next morning: drop back a stage and tell your PT.</div>`;
+  if(!lk&&plyoYesterday()) h+=`<div class="banner" style="margin-top:8px">You did plyo yesterday. Give it at least 48 hours between sessions.</div>`;
+  if(G){ const n=plyoCount(G.prev);
+    h+=`<details class="g" style="margin-top:10px"${lk?" open":""}><summary><h3>${lk?"🔒 Locked · tick all of these to open it":"Unlocked ✓"}</h3></summary><div class="gb"><div class="stack">${G.items.map(([id,t])=>`<button type="button" class="check ${g[id]?"on":""}" data-pgate="${id}"><span class="box">✓</span><span><div class="t" style="text-decoration:none">${t}</div></span></button>`).join("")}</div>
+    <p class="small" style="margin-top:8px">Stage ${G.pn} sessions finished: <b class="mono">${Math.min(n,PLYO_NEED)}/${PLYO_NEED}</b> (counts by itself)${w.plyo===4&&plyoLocked("plyo3")?"<br>Stage 3 has to be unlocked first.":""}</p></div></details>`; }
+  if(w.vid) h+=`<details class="g" style="margin-top:10px"${lk?"":" open"}><summary><h3>Video times · about 30 min</h3></summary><div class="gb"><p class="small"><b>P90X 02 - Plyometrics.mp4</b> (WORKOUT folder on the Seagate)</p><ul>${w.vid.split(" → ").map(x=>`<li>${x[0].toUpperCase()+x.slice(1)}</li>`).join("")}</ul><p class="small muted">Left out to stay near 30 min: block 5 and the sports finisher (42:15 to 53:55, about 12 min). Add them to Day B later if you want the full workout.</p><p class="small muted">Already-30-min option: <b>P90X3 Triometrics.mp4</b>, 36 min with intro and cool-down. It has a lot of single-leg squatting, so do it after Day A and B feel easy.</p></div></details>`;
+  return h }
+/* ===================== QUICK WORKOUTS =====================
+   Train tab → Quick. Not part of the weekly schedule. L:1 = lower body: hidden when Knee mode
+   ("Skip lower body") is on. Timed workouts log reps (seconds for holds) under "q-<key>";
+   Minimalist 15 uses the normal weight/reps cards and double-progression advice. */
+const QM=(id,n,o)=>Object.assign({id,n},o||{});
+const Q_KEYS=["q7","qsl","qpar","qemom","qmin"];
+const Q7_MOVES=[
+ QM("jj","Jumping Jacks",{L:1,cue:"Feet out and arms overhead, then back in. Steady pace."}),
+ QM("wallsit","Wall Sit",{L:1,hold:1,cue:"Back flat on the wall, thighs about parallel to the floor. Hold."}),
+ QM("push","Push-Ups",{cue:"Body in a straight line, chest to a fist off the floor. Knees down is fine."}),
+ QM("crunch","Abdominal Crunches",{cue:"Low back stays down, curl your chest toward your knees."}),
+ QM("step","Step-Ups onto a Chair",{L:1,cue:"Sturdy chair against a wall. Step up, stand tall, step down. Alternate legs."}),
+ QM("squat","Squats",{L:1,cue:"Feet shoulder-width, sit back and down, chest up."}),
+ QM("dips","Triceps Dips on a Chair",{cue:"Hands on the chair edge behind you, lower until your elbows reach about 90°, press up."}),
+ QM("plank","Plank",{hold:1,cue:"Forearms down, body straight, squeeze your glutes."}),
+ QM("towel","Towel Door Row",{opt:1,cue:"Two knotted towels shut in a door. Lean back and row your chest to your hands. More horizontal = harder."}),
+ QM("hk","High Knees Running in Place",{L:1,cue:"Run in place, knees to hip height, quick feet."}),
+ QM("lunge","Lunges",{L:1,cue:"Step forward, both knees to about 90°, push back. Alternate legs."}),
+ QM("pushrot","Push-Up with Rotation",{cue:"Push-up, then rotate into a side plank with your top arm up. Alternate sides."}),
+ QM("side","Side Plank",{hold:1,half:"Switch sides",cue:"Elbow under your shoulder, hips up. Switch sides at the halfway beep."})
+];
+const PAR_ST=[
+ {n:"Jungle Monkey",mv:[QM("pull","Pull-Ups",{yt:"(Weighted) Pull-Ups",cue:"Stop with about 3 reps in the tank. Can't get one yet? Negatives: jump up, lower yourself over 3-5 s."}),QM("hang","Dead Hang",{hold:1,cue:"Overhand grip, relax and hang."}),QM("hkr","Hanging Knee Raises",{cue:"Hang, curl your knees up toward your chest, lower with control."})]},
+ {n:"Thick Thighs",mv:[QM("split","Split Squats",{L:1,cue:"Staggered stance, drop the back knee toward the floor, drive up through the front foot. Switch legs halfway."}),QM("mc","Mountain Climbers",{L:1,cue:"High plank, drive your knees to your chest one at a time."})]},
+ {n:"The Dive",mv:[QM("pike","Pike Push-Ups",{cue:"Hips high in an upside-down V, lower the top of your head toward the floor."}),QM("star","Side Plank Starfish Reaches",{cue:"Side plank, reach the top arm overhead and lift the top leg like a starfish. Switch sides halfway."})]},
+ {n:"The Backpack",mv:[QM("row","Inverted Rows",{swap:["Inverted Rows","Cable Row","Band Row"],cue:"Bar low in the rack, heels on the floor, body straight, pull your chest to the bar."}),QM("hcurl","Lying Hamstring Curls on Towels",{L:1,cue:"On your back, heels on towels, hips up, slide your heels in and back out."})]},
+ {n:"Burpees",mv:[QM("burpee","Burpees",{L:1,sets:2,cue:"Two sets inside the minute, short pause between."})]}
+];
+const PAR_GEARS=[["1","1 · Habit","One rep of each move. No timer: just show up."],["2","2 · Maintain","About a third of your normal reps."],["3","3 · Standard","Your normal reps, about 3 left in the tank."],["3p","3 · Power","Standard reps, every rep explosive."],["4","4 · Grow","More reps, a harder variation, or added weight."]];
+const EMOM_MOVES=[QM("pull","Pull-Ups",{r:"5-8",def:6,yt:"(Weighted) Pull-Ups"}),QM("push","Push-Ups",{r:"12-20",def:15}),QM("gob","Dumbbell Goblet Squats",{L:1,r:"10-12",def:10,yt:"Goblet Squat (low-back friendly)"}),QM("hkr","Hanging Knee Raises",{r:"8-12",def:10})];
+const QL=e=>Object.assign(e,{L:1}), HARD="Hard sets: stop 1-2 reps short of failure.";
+Object.assign(EXTRA,{
+ q7:{name:"Scientific 7-Minute",quick:1,ex:Q7_MOVES},
+ qsl:{name:"Solo Leveling",quick:1,ex:[]},
+ qpar:{name:"10-Min Pareto",quick:1,ex:PAR_ST.flatMap(s=>s.mv)},
+ qemom:{name:"EMOM 12",quick:1,ex:EMOM_MOVES},
+ qmin:{name:"Minimalist 15",quick:1,min:1,ex:[QL(X("Barbell Back Squat",2,"6-10",SS,HARD,"A1")),X("(Weighted) Pull-Ups",2,"6-12",SS,HARD,"A2"),X("Flat Dumbbell Press",2,"8-12",SS,HARD,"B1"),QL(X("Dumbbell Romanian Deadlift",2,"8-12",SS,HARD,"B2")),X("Standing Dumbbell Shoulder Press",2,"8-12",SS,HARD,"C1"),X("One-Arm Dumbbell Row",2,"10-12",SS,HARD,"C2"),X("Hanging Knee Raises",1,"AMRAP",0,"Optional finisher: one set, as many clean reps as you can.","F")]}
+});
+Object.assign(CUE,{"One-Arm Dumbbell Row":"Hand and knee on the flat bench, back flat, row the dumbbell to your hip.","Hanging Knee Raises":"Hang from the bar, curl your knees up toward your chest, lower with control. No swinging."});
+Object.assign(ALT,{"One-Arm Dumbbell Row":["Dumbbell Chest-Supported Row (mid/upper back)","Seated Cable Row (mid/upper back)","3-Point Dumbbell Row"],"Hanging Knee Raises":["Hanging Leg Raise","Reverse Crunch","Lying Leg Raise"]});
+function quickWk(w){ if(!w.min||!kneeMode()) return w;
+  const ex=w.ex.filter(e=>!e.L).map(e=>(e.ss==="A2"||e.ss==="B1")?Object.assign({},e,{ss:undefined,rest:90}):e);
+  return Object.assign({},w,{ex}) }
+function qset(){ return Object.assign({slSplit:false,slHold:true,slBss:false,q7rep:1,q7pull:false,parGear:"3",parRow:"Inverted Rows",emom:{},parNudge:""},settings().q||{}) }
+function qsave(patch){ const s=get("settings"); s.q=Object.assign({},s.q||{},patch); put("settings",s) }
+function q7Moves(){ const o=qset(), k=kneeMode(); return Q7_MOVES.filter(m=>(!m.opt||o.q7pull)&&!(m.L&&k)) }
+function parStations(){ const k=kneeMode(), row=qset().parRow; return PAR_ST.map((s,i)=>Object.assign({},s,{no:i+1,mv:s.mv.filter(m=>!(m.L&&k)).map(m=>m.swap?Object.assign({},m,{n:row,id:"row-"+slug(row)}):m)})).filter(s=>s.mv.length) }
+function emomMoves(){ const k=kneeMode(); return EMOM_MOVES.filter(m=>!(m.L&&k)) }
+function emomTargets(){ const e=qset().emom||{}; return Object.fromEntries(EMOM_MOVES.map(m=>[m.id,+e[m.id]||m.def])) }
+function emomRounds(){ return Math.round(12/emomMoves().length) }
+/* logs: q-<key> = {hist:[{d, s:{moveId:[round1,round2…]}, m:{options used}}]} */
+function qrec(k){ return get("q-"+k,{hist:[]}) }
+function qtoday(k){ return (qrec(k).hist||[]).find(x=>x.d===TODAY)||null }
+function qprev(k){ const h=(qrec(k).hist||[]).filter(x=>x.d!==TODAY); return h[h.length-1]||null }
+function qmeta(k){ const o=qset(), kn=kneeMode(); return k==="q7"?{rounds:+o.q7rep||1,pull:!!o.q7pull,knee:kn}:k==="qpar"?{gear:o.parGear,row:o.parRow,knee:kn}:k==="qemom"?{reps:emomTargets(),knee:kn}:k==="qsl"?{}:{knee:kn} }
+function qwrite(k,fn,d){ d=d||TODAY; const r=qrec(k); r.hist=r.hist||[]; let h=r.hist.find(x=>x.d===d); if(!h){ h={d,s:{}}; r.hist.push(h); r.hist.sort((a,b)=>a.d<b.d?-1:1) } h.s=h.s||{}; fn(h); h.m=Object.assign(h.m||{},qmeta(k)); r.hist=r.hist.slice(-90); put("q-"+k,r) }
+function qCount(k){ const h=qtoday(k); if(!h) return 0; return Object.values(h.s||{}).reduce((a,v)=>a+v.filter(x=>x!==""&&x!=null).length,0) }
+function qyt(m){ const id=YT[m.yt||m.n]||YT[m.n]; return id?"https://youtu.be/"+id:"https://www.youtube.com/results?search_query="+encodeURIComponent(m.n) }
+function qplay(m){ return `<a class="play" href="${qyt(m)}" target="_blank" rel="noopener" aria-label="Watch ${esc(m.n)} tutorial" title="${YT[m.yt||m.n]?"Watch tutorial":"Search YouTube"}"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></a>` }
+function qRow(k,m,n,meta,extra){
+  const t=((qtoday(k)||{}).s||{})[m.id]||[], p=((qprev(k)||{}).s||{})[m.id]||[];
+  const ins=[...Array(n)].map((_,j)=>`<input type="number" inputmode="numeric" aria-label="${esc(m.n)}${n>1?" round "+(j+1):""} ${m.hold?"seconds":"reps"}" data-qset="${k}|${m.id}|${j}" value="${t[j]??""}" placeholder="${p[j]??(m.hold?"sec":"reps")}">`).join("");
+  return `<div class="qrow"><div style="min-width:0"><div class="qn">${esc(m.n)}</div><div class="qm">${meta}</div>${m.cue?`<div class="qc">${esc(m.cue)}</div>`:""}${extra||""}</div><div class="qin${n>4?" wrap":""}">${ins}</div>${qplay(m)}</div>` }
+function fmtDur(s){ return Math.floor(s/60)+":"+pad(Math.round(s%60)) }
+function segDur(S){ return S.filter(x=>x.ph!=="READY").reduce((a,x)=>a+x.sec,0) }
+function knoteQ(extra){ return kneeMode()?`<div class="knote">Knee mode: lower body skipped${extra?" · "+extra:""}</div>`:"" }
+function qDone(k){ return !!((get("day-"+TODAY).c||{})["x_"+k]) }
+function qFinish(k){ const d=qDone(k); return `<button type="button" class="btn ${d?"ghost":"primary"} finish" data-finish="${k}">${d?"Done today ✓ · tap to undo":"Finish workout ✓"}</button>` }
+function qTop(k,chip,sub,time){ return `<button type="button" class="btn sm ghost" data-qback="1" style="margin-top:12px">← Quick workouts</button>
+  <div class="card plan stack qhead" style="margin-top:10px"><div class="row between"><span class="label" style="color:inherit;opacity:.75">${chip}</span>${time?`<span class="pill">${time}</span>`:""}</div><div class="big">${EXTRA[k].name}</div>${sub?`<p class="small" style="opacity:.8">${sub}</p>`:""}</div>` }
+/* --- segments for the interval timer --- */
+function q7Segs(){ const mv=q7Moves(), R=+qset().q7rep||1, S=[{ph:"READY",sec:10,move:mv[0].n,ctr:"Get ready"}];
+  for(let r=1;r<=R;r++) mv.forEach((m,i)=>{ const c=`Move ${i+1}/${mv.length}`+(R>1?` · Circuit ${r}/${R}`:"");
+    S.push({ph:"WORK",sec:30,move:m.n,sub:m.hold?"Hold":"",half:m.half,ctr:c});
+    if(!(r===R&&i===mv.length-1)) S.push({ph:"REST",sec:10,move:"Rest",ctr:c}) });
+  return S }
+function parSegs(){ const st=parStations(), pw=qset().parGear==="3p", S=[{ph:"READY",sec:10,move:st[0].mv.map(m=>m.n).join(" → "),ctr:"Get ready"}];
+  st.forEach((s,i)=>{ const c=`Station ${i+1}/${st.length} · ${s.n}`;
+    S.push({ph:"WORK",sec:60,move:s.mv.map(m=>m.n+(m.sets?" × "+m.sets+" sets":"")).join(" → "),sub:(pw?"Power mode: explosive reps. ":"")+"Flow through, no rest.",ctr:c});
+    S.push({ph:"REST",sec:60,move:"Rest",ctr:c}) });
+  return S }
+function emomSegs(){ const mv=emomMoves(), R=emomRounds(), T=emomTargets(), n=mv.length*R, S=[{ph:"READY",sec:10,move:T[mv[0].id]+" "+mv[0].n,ctr:"Get ready"}]; let k=0;
+  for(let r=1;r<=R;r++) mv.forEach(m=>{ k++; S.push({ph:"EMOM",sec:60,move:T[m.id]+" "+m.n,sub:"Do the reps, then rest what's left",ctr:`Minute ${k}/${n} · Round ${r}/${R}`}) });
+  return S }
+function qSegs(k){ return k==="q7"?q7Segs():k==="qpar"?parSegs():emomSegs() }
+/* --- views --- */
+function viewQuick(){
+  const k=ui.quick;
+  if(k==="q7") return viewQ7(); if(k==="qsl") return viewSL(); if(k==="qpar") return viewPar(); if(k==="qemom") return viewEmom(); if(k==="qmin") return viewMin();
+  const st=parStations(), slr=slRun(), nb=slBadges();
+  const card=(q,t,s,cls)=>`<button type="button" class="qcard ${cls||""}" data-q="${q}"><span style="flex:1;min-width:0"><div class="qt1">${t}</div><div class="qs">${s}</div></span>${qDone(q)?`<span class="pill ok">✓</span>`:""}<span class="go">›</span></button>`;
+  return `<div class="stack" style="margin-top:12px">
+   <button type="button" class="check ${kneeMode()?"on":""}" data-kneemode="1"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Skip lower body (knee)</div><div class="s">Same switch as Knee mode. Hides lower-body moves here; a station with nothing left is skipped and the timer gets shorter.</div></span></button>
+   ${knoteQ()}
+   ${card("q7","Scientific 7-Minute",`<b>No equipment</b> · chair + wall · ${q7Moves().length} moves · ${fmtDur(segDur(q7Segs()))}`)}
+   ${card("qsl","Solo Leveling",`3 supersets × 3 rounds · 13-15 min · Plus Ultra ~25 min${nb?` · 🏅 ${nb} Plus Ultra`:""}${slr?"<br><b>In progress · tap to resume</b>":""}`)}
+   ${card("qpar","10-Min Pareto",`${st.length} stations · ${fmtDur(segDur(parSegs()))} · Gear ${qset().parGear.replace("p"," Power")}`)}
+   ${card("qemom","EMOM 12",`${emomMoves().length} moves × ${emomRounds()} rounds · 12:00`)}
+   ${card("qmin","Minimalist 15",`Hard supersets, 2 sets each · ~15 min`)}
+  </div>` }
+function viewQ7(){
+  const o=qset(), mv=q7Moves(), R=+o.q7rep||1;
+  return `${qTop("q7","No equipment · chair + wall","Klika &amp; Jordan, ACSM's Health &amp; Fitness Journal (2013). 30 s work, 10 s rest, high effort.",fmtDur(segDur(q7Segs())))}
+  <div class="stack" style="margin-top:10px">${knoteQ()}
+  <div class="card stack"><div class="row" style="gap:6px"><span class="label">Repeat circuit</span>${[1,2,3].map(n=>`<button type="button" class="btn sm ${R===n?"primary":"ghost"}" data-qopt="q7rep" data-v="${n}">×${n}</button>`).join("")}</div>
+  <button type="button" class="check ${o.q7pull?"on":""}" data-qopt="q7pull"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Add a pull</div><div class="s">Towel door row after the plank.</div></span></button></div>
+  <button type="button" class="btn primary bigstart" data-qstart="q7">▶ Start timer</button>
+  <div class="card"><div class="label">Moves · log reps (seconds for holds)${R>1?" per circuit":""}</div>${mv.map((m,i)=>qRow("q7",m,R,`${i+1} · 30 s${m.hold?" hold":""}${m.half?" · switch sides halfway":""}`)).join("")}</div>
+  </div>${qFinish("q7")}` }
+function parNudge(){ const h=(qrec("qpar").hist||[]).filter(x=>x.m&&x.m.gear); if(!h.length||!/^3/.test(h[h.length-1].m.gear)) return false;
+  let i=h.length-1; while(i>0&&/^3/.test(h[i-1].m.gear)) i--;
+  const since=[h[i].d,qset().parNudge||""].sort().pop(); return (new Date(TODAY+"T00:00")-new Date(since+"T00:00"))/864e5>=14 }
+function viewPar(){
+  const o=qset(), G=o.parGear, st=parStations(), habit=G==="1", skipped=PAR_ST.length-st.length;
+  const gd=PAR_GEARS.find(x=>x[0]===G)||PAR_GEARS[2];
+  return `${qTop("qpar","From a doctor's YouTube video","5 stations × (1:00 work + 1:00 rest). Inside the work minute, flow through the station's moves with no rest.",habit?"no timer":fmtDur(segDur(parSegs())))}
+  <div class="stack" style="margin-top:10px">${knoteQ(skipped?skipped+(skipped>1?" stations":" station")+" skipped":"")}
+  <div class="card stack"><span class="label">Gear (saved with today's log)</span><div class="seg">${PAR_GEARS.map(([v,l])=>`<button type="button" class="${v===G?"on":""}" data-qopt="parGear" data-v="${v}">${l}</button>`).join("")}</div><p class="small">${gd[2]}</p></div>
+  ${parNudge()?`<div class="banner row between"><span>Gear 3 easy? Try Gear 4.</span><button type="button" class="btn sm ghost" data-parnudge="1">Later</button></div>`:""}
+  ${habit?`<div class="card small">Habit day: one rep of each move, no timer. Do them, log them, done.</div>`:`<button type="button" class="btn primary bigstart" data-qstart="qpar">▶ Start timer</button>`}
+  <div class="card">${st.map((s,i)=>`<div class="sthead">Station ${i+1} · ${esc(s.n)}</div>${s.mv.map(m=>qRow("qpar",m,m.sets||1,m.hold?"hold · seconds":m.sets?m.sets+" sets":"reps",m.swap?`<div class="row" style="gap:4px;margin-top:6px">${m.swap.map(n=>`<button type="button" class="btn sm ${n===o.parRow?"primary":"ghost"}" data-qopt="parRow" data-v="${esc(n)}">${n}</button>`).join("")}</div>`:"")).join("")}`).join("")}</div>
+  <div class="card stack small"><div class="label">Extras from the video</div><p>Walk on your toes when you're in the bathroom (calves).</p><p>One set of hip hinges every morning.</p></div>
+  </div>${qFinish("qpar")}` }
+function viewEmom(){
+  const mv=emomMoves(), R=emomRounds(), T=emomTargets();
+  return `<p class="small" style="margin-top:12px"><b>Do the reps when the minute starts, rest whatever's left.</b></p>
+  ${qTop("qemom","Every minute on the minute",`${mv.length} moves × ${R} rounds, one move per minute.`,"12:00")}
+  <div class="stack" style="margin-top:10px">${knoteQ(kneeMode()?"4 rounds of 3 moves, still 12 min":"")}
+  <div class="card stack"><span class="label">Reps per move</span><div class="grid2">${mv.map(m=>`<div><label class="label" for="er-${m.id}">${m.n} <span style="text-transform:none">(${m.r})</span></label><input id="er-${m.id}" type="number" inputmode="numeric" data-emomrep="${m.id}" value="${T[m.id]}"></div>`).join("")}</div></div>
+  <button type="button" class="btn primary bigstart" data-qstart="qemom">▶ Start timer</button>
+  <div class="card"><div class="label">Log reps per round</div>${mv.map(m=>qRow("qemom",m,R,`target ${T[m.id]} · range ${m.r}`)).join("")}</div>
+  </div>${qFinish("qemom")}` }
+function viewMin(){
+  const w=workout("qmin"), kn=kneeMode();
+  return `${qTop("qmin","Hard sets · supersets","A1, rest 60 s, A2, rest 60 s, repeat. Every set 1-2 reps short of failure. Same double-progression advice as your main program.","~15 min")}
+  <div class="stack" style="margin-top:10px">${knoteQ(kn?"A2 and B1 run as straight sets with 90 s rest":"")}
+  <p class="small muted" style="margin:2px 0">Tap an exercise to log weight and reps. F = optional finisher.</p>
+  ${w.ex.map((e,i)=>exCard("qmin",e,i)).join("")}
+  </div>${qFinish("qmin")}` }
+/* --- full-screen interval timer (shared) --- */
+const QT={segs:[],i:0,end:0,left:0,paused:false,int:null,key:"",half:false,em:false,wl:null};
+function qtStart(k){
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume&&actx.resume() }catch(e){}
+  Object.assign(QT,{segs:qSegs(k),key:k,paused:false,half:false,em:false,i:0,end:Date.now()});
+  QT.end+=QT.segs[0].sec*1000;
+  $("#qtName").textContent=EXTRA[k].name; $("#qt").hidden=false; document.body.style.overflow="hidden";
+  $("#qtPause").hidden=false; $("#qtSkip").textContent="Skip ›";
+  try{ navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>QT.wl=l).catch(()=>{}) }catch(e){}
+  clearInterval(QT.int); QT.int=setInterval(qtTick,200); qtDraw();
+}
+function qtAlert(short){ beep(); try{ navigator.vibrate&&navigator.vibrate(short?[150]:[200,100,200]) }catch(e){} }
+function qtTick(){
+  if(QT.paused||QT.i>=QT.segs.length) return;
+  let moved=false;
+  while(Date.now()>=QT.end&&QT.i<QT.segs.length){ QT.i++; QT.half=false; QT.em=false; moved=true; if(QT.i<QT.segs.length) QT.end+=QT.segs[QT.i].sec*1000 }
+  if(QT.i>=QT.segs.length){ qtDone(); return }
+  if(moved) qtAlert();
+  const sg=QT.segs[QT.i];
+  if(sg.half&&!QT.half&&(QT.end-Date.now())/1000<=sg.sec/2){ QT.half=true; qtAlert(true) }
+  qtDraw();
+}
+function qtDraw(){
+  const sg=QT.segs[QT.i]; if(!sg) return;
+  const ms=QT.paused?QT.left:QT.end-Date.now(), left=Math.max(0,Math.ceil(ms/1000));
+  $("#qt").className="qt "+({WORK:"work",REST:"rest",EMOM:QT.em?"emr":"work",READY:""}[sg.ph]);
+  $("#qtCtr").textContent=sg.ctr||"";
+  $("#qtPh").textContent=sg.ph==="EMOM"?(QT.em?"REST":"WORK"):sg.ph==="READY"?"GET READY":sg.ph;
+  $("#qtTime").textContent=Math.floor(left/60)+":"+pad(left%60);
+  $("#qtMove").textContent=sg.ph==="REST"?"Rest":sg.move;
+  $("#qtSub").textContent=sg.half&&QT.half?sg.half+"!":sg.ph==="EMOM"&&QT.em?"Rest until the next minute":(sg.sub||"");
+  const nx=QT.segs.slice(QT.i+1).find(x=>x.ph!=="REST");
+  $("#qtNext").textContent=nx?"Next: "+nx.move:"Last one";
+  $("#qtEm").hidden=!(sg.ph==="EMOM"&&!QT.em);
+  $("#qtPause").textContent=QT.paused?"Resume":"Pause";
+  const tot=Math.max(0,Math.ceil(ms/1000))+QT.segs.slice(QT.i+1).reduce((a,x)=>a+x.sec,0);
+  $("#qtTot").textContent="Total left "+fmtDur(tot);
+}
+function qtDone(){
+  clearInterval(QT.int); QT.i=QT.segs.length; qtAlert();
+  $("#qt").className="qt done"; $("#qtPh").textContent="DONE"; $("#qtTime").textContent="✓"; $("#qtMove").textContent="Nice work";
+  $("#qtSub").textContent="Log your reps on the next screen"; $("#qtNext").textContent=""; $("#qtCtr").textContent=""; $("#qtTot").textContent="";
+  $("#qtEm").hidden=true; $("#qtPause").hidden=true; $("#qtSkip").textContent="Log reps →";
+  try{ QT.wl&&QT.wl.release() }catch(e){} QT.wl=null;
+}
+function qtClose(){ clearInterval(QT.int); $("#qt").hidden=true; document.body.style.overflow=""; try{ QT.wl&&QT.wl.release() }catch(e){} QT.wl=null; render(); const c=document.querySelector(".qrow"); if(c) c.scrollIntoView({block:"center"}) }
+/* ===================== SOLO LEVELING =====================
+   Base: 3 rounds of each superset in order (13-15 min). Plus Ultra: 2 more rounds of each (5 total, ~25 min).
+   One move per screen. Log = ONE entry per day in q-qsl: s[move] = reps per round (base rounds first, then
+   Plus Ultra rounds), m = {base, pu:"partial"|"full", badge, fin, sec, opts}. Your place in a run lives in
+   "slrun" so it resumes after the app closes. Replaces the earlier daily-quest version (never shipped). */
+const SL_SS=[
+ {n:"Superset 1",mv:[QM("push","Push-Ups",{reps:20,cue:"Body straight, chest to a fist off the floor."}),QM("row","Band Rows or Pulldowns",{reps:20,cue:"Band at chest height for rows or overhead for pulldowns. Squeeze your shoulder blades."})]},
+ {n:"Superset 2",mv:[QM("squat","Slow Chair Squats",{reps:10,L:1,cue:"3 seconds down to a light touch on the chair, then stand."}),QM("lat","Band Lateral Raises",{reps:10,cue:"Stand on the band, raise your arms out to shoulder height, lower slowly."})]},
+ {n:"Superset 3",mv:[QM("bridge","Glute Bridges",{reps:25,L:1,cue:"On your back, feet flat, drive your hips up and squeeze, pause at the top."}),QM("deadbug","Dead Bugs",{reps:10,per:" total",yt:"Dead Bug",cue:"10 total, 5 per side. Low back stays flat on the floor."})]}
+];
+const SL_BSS=QM("bss","Bulgarian Split Squats",{reps:10,per:" per leg",L:1,yt:"Bulgarian Split Squat (quad focused)",cue:"Only after PT clearance. Rear foot on the chair."});
+const SL_FIN=QM("pullapart","Band Pull-Aparts",{reps:25,cue:"Arms straight in front, pull the band to your chest by squeezing your shoulder blades."});
+const SL_ALL=[...SL_SS[0].mv,SL_SS[1].mv[0],SL_BSS,SL_SS[1].mv[1],...SL_SS[2].mv,SL_FIN];
+function slOpts(){ const o=qset(); return {split:!!o.slSplit,hold:o.slHold!==false,bss:!!o.slBss,knee:kneeMode()} }
+function slRounds(o,si,ph){ return si===0&&o.split? (ph==="base"?6:4) : (ph==="base"?3:2) }
+function slMv(o,si,ph){ return SL_SS[si].mv.map(m=>m.id==="squat"&&o.bss?SL_BSS:m).filter(m=>!(m.L&&o.knee)&&!(ph==="pu"&&o.hold&&/^(squat|bss)$/.test(m.id))).map(m=>si===0&&o.split?Object.assign({},m,{reps:10}):m) }
+function slSteps(o,ph){ const S=[];
+  SL_SS.forEach((ss,si)=>{ const mv=slMv(o,si,ph); if(!mv.length) return; const R=slRounds(o,si,ph), off=ph==="pu"?slRounds(o,si,"base"):0;
+    for(let r=1;r<=R;r++){ mv.forEach((m,j)=>S.push({t:"mv",si,r,R,j,nj:mv.length,m,idx:off+r-1})); S.push({t:"rest",sec:20,si,r,R}) } });
+  if(S.length&&S[S.length-1].t==="rest") S.pop(); return S }
+function slBadges(){ return (qrec("qsl").hist||[]).filter(h=>h.m&&h.m.badge).length }
+const SLR={t0:0,int:null,re:0,wl:null};
+function slRun(){ const r=get("slrun",null); return r&&r.ph?r:null }
+function slSec(r){ return Math.round((r.acc||0)+(SLR.t0?(Date.now()-SLR.t0)/1000:0)) }
+function slFold(r){ if(SLR.t0){ r.acc=(r.acc||0)+(Date.now()-SLR.t0)/1000; SLR.t0=Date.now() } }
+function slLog(r,fn){ qwrite("qsl",h=>{ h.m=Object.assign(h.m||{},{sec:Math.round(r.acc||0),opts:r.o}); fn&&fn(h) },r.d) }
+function slCheck(d,on){ const id="day-"+d, x=get(id); x.c=x.c||{}; x.c.x_qsl=on; put(id,x) }
+function slStart(){ const o=slOpts(); put("slrun",{d:TODAY,o,ph:"base",i:0,acc:0}); slOpen() }
+function slOpen(){
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume&&actx.resume() }catch(e){}
+  SLR.t0=Date.now(); SLR.re=0; $("#slrun").hidden=false; document.body.style.overflow="hidden";
+  try{ navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>SLR.wl=l).catch(()=>{}) }catch(e){}
+  clearInterval(SLR.int); SLR.int=setInterval(slTick,250); slDraw() }
+function slHide(){ clearInterval(SLR.int); SLR.t0=0; $("#slrun").hidden=true; document.body.style.overflow=""; try{ SLR.wl&&SLR.wl.release() }catch(e){} SLR.wl=null }
+function slClose(){ const r=slRun(); if(r){ slFold(r); put("slrun",r); if(qtoday("qsl")||r.i) slLog(r) } slHide(); render() }
+function slTick(){ const r=slRun(); if(!r) return; const st=(r.ph==="base"||r.ph==="pu")&&slSteps(r.o,r.ph)[r.i];
+  if(st&&st.t==="rest"){ if(!SLR.re) SLR.re=Date.now()+st.sec*1000; if(Date.now()>=SLR.re){ qtAlert(); slNext(); return } }
+  const tl=document.getElementById("slTime"); if(tl) tl.textContent="Time "+fmtDur(slSec(r));
+  const rl=document.getElementById("slRest"); if(rl&&SLR.re){ const s=Math.max(0,Math.ceil((SLR.re-Date.now())/1000)); rl.textContent=Math.floor(s/60)+":"+pad(s%60) } }
+function slNext(){ const r=slRun(); if(!r) return; slFold(r); const S=slSteps(r.o,r.ph), st=S[r.i];
+  if(st&&st.t==="mv"){ const v=r.cur!=null&&r.cur!==""?+r.cur:st.m.reps, ph=r.ph;
+    slLog(r,h=>{ const a=h.s[st.m.id]=h.s[st.m.id]||[]; while(a.length<=st.idx) a.push(""); a[st.idx]=v; if(ph==="pu"&&h.m.pu!=="full") h.m.pu="partial" }) }
+  delete r.cur; r.i++; SLR.re=0;
+  if(r.i>=S.length){ if(r.ph==="base"){ r.ph="choice"; slLog(r,h=>{ h.m.base=true }); slCheck(r.d,true) } else { r.ph="ultra"; slLog(r,h=>{ h.m.pu="full"; h.m.badge=true }) } qtAlert() }
+  put("slrun",r); slDraw() }
+function slGo(to){ const r=slRun(); if(!r) return; slFold(r); r.ph=to; r.i=0; delete r.cur; SLR.re=0; put("slrun",r); slDraw() }
+function slEnd(fin){ const r=slRun(); if(!r) return; slFold(r); slLog(r,h=>{ if(fin!=null){ h.s.pullapart=[fin]; h.m.fin=true } }); put("slrun",{}); slHide(); render(); toast(fin!=null?"Saved · finisher logged":"Saved") }
+function slDraw(){
+  const r=slRun(), el=$("#slrun"); if(!r){ el.hidden=true; return }
+  const top=`<div class="qtTop"><span class="qtName">Solo Leveling · ${r.ph==="pu"||r.ph==="ultra"?"Plus Ultra":"Base"}</span><button type="button" data-slx="1" aria-label="Close and resume later">✕</button></div>`;
+  const tm=`<div class="qtTot" id="slTime">Time ${fmtDur(slSec(r))}</div>`;
+  if(r.ph==="choice"){ el.className="qt done"; el.innerHTML=top+`<div class="qtPh">BASE COMPLETE ✓</div><div class="qtSub">Saved to your log.</div>
+    <div class="qtCtl sl"><button type="button" class="slbig" data-slgo="pu">Go Plus Ultra</button><button type="button" data-slgo="fin">Finish</button></div>
+    <div class="qtSub">Plus Ultra: 2 more rounds of each superset (5 total, about 25 min).</div>${tm}`; return }
+  if(r.ph==="ultra"){ el.className="qt ultra"; el.innerHTML=top+`<div class="qtPh" style="font-size:64px;line-height:1">PLUS ULTRA!</div><div class="qtMove">Badge saved</div><div class="qtSub">Plus Ultra #${slBadges()}</div>
+    <div class="qtCtl sl"><button type="button" class="slbig" data-slgo="fin">Continue</button></div>${tm}`; return }
+  if(r.ph==="fin"){ el.className="qt"; el.innerHTML=top+`<div class="qtCtr">Optional finisher</div><div class="qtMove">${SL_FIN.n}</div>
+    <div class="slreps"><button type="button" data-slfm="-1" aria-label="Fewer">−</button><input id="slFin" type="number" inputmode="numeric" value="${SL_FIN.reps}" aria-label="Pull-apart reps"><button type="button" data-slfm="1" aria-label="More">+</button></div><div class="qtSub">reps</div>
+    <div class="qtCtl sl"><button type="button" class="slbig" data-slfin="1">Log &amp; finish</button><button type="button" data-slskip="1">Skip finisher</button></div>${tm}`; return }
+  const S=slSteps(r.o,r.ph), st=S[r.i]; if(!st){ slGo(r.ph==="base"?"choice":"ultra"); return }
+  const nx=S.slice(r.i+1).find(x=>x.t==="mv"), restNext=S[r.i+1]&&S[r.i+1].t==="rest";
+  const nxt=nx?`Next: ${restNext?"20 s rest, then ":""}${esc(nx.m.n)}${nx.si!==st.si?" ("+SL_SS[nx.si].n+")":""}`:"Last move";
+  const ctr=`${SL_SS[st.si].n} · Round ${st.r}/${st.R}${r.ph==="pu"?" · Plus Ultra":""}`;
+  const stop=r.ph==="pu"?`<button type="button" data-slstop="1">Stop here (keeps reps, no badge)</button>`:"";
+  if(st.t==="rest"){ el.className="qt rest"; el.innerHTML=top+`<div class="qtCtr">${ctr} done</div><div class="qtPh">REST</div><div class="qtTime" id="slRest">0:${pad(st.sec)}</div><div class="qtNext">${nxt.replace("Next: 20 s rest, then ","Next: ")}</div>
+    <div class="qtCtl sl"><button type="button" class="slbig" data-slnext="1">Skip rest ›</button>${stop}</div>${tm}`; slTick(); return }
+  const cur=r.cur!=null&&r.cur!==""?r.cur:st.m.reps;
+  el.className="qt"+(r.ph==="pu"?" pu":""); el.innerHTML=top+`<div class="qtCtr">${ctr} · Move ${st.j+1}/${st.nj}</div>
+    <div class="qtMove">${esc(st.m.n)}</div>
+    <div class="slreps"><button type="button" data-slm="-1" aria-label="Fewer">−</button><input id="slRep" type="number" inputmode="numeric" value="${cur}" aria-label="${esc(st.m.n)} reps"><button type="button" data-slm="1" aria-label="More">+</button></div>
+    <div class="qtSub">reps${st.m.per||""} · target ${st.m.reps} · <a href="${qyt(st.m)}" target="_blank" rel="noopener" style="color:inherit">▶ how to</a></div>
+    <div class="qtNext">${nxt}</div>
+    <div class="qtCtl sl"><button type="button" class="slbig" data-slnext="1">Next ›</button>${stop}</div>${tm}` }
+function viewSL(){
+  const o=slOpts(), r=slRun(), h=qtoday("qsl"), n=slBadges();
+  const ck=(k,on,t,s)=>`<button type="button" class="check ${on?"on":""}" data-qopt="${k}"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">${t}</div><div class="s">${s}</div></span></button>`;
+  let resume="";
+  if(r){ const st=(r.ph==="base"||r.ph==="pu")&&slSteps(r.o,r.ph)[r.i];
+    const where=r.ph==="choice"?"Base done: Plus Ultra or Finish":r.ph==="ultra"?"Plus Ultra done":r.ph==="fin"?"Finisher":st?`${r.ph==="pu"?"Plus Ultra · ":""}${SL_SS[st.si].n} · Round ${st.r}/${st.R}${st.t==="rest"?" · rest":" · "+st.m.n}`:"";
+    resume=`<div class="card stack"><div class="label">In progress${r.d!==TODAY?" · from "+r.d.slice(5).replace("-","/"):""}</div><div><b>${esc(where)}</b> · ${fmtDur(slSec(r))}</div><div class="row"><button type="button" class="btn primary" data-slresume="1">Resume ›</button><button type="button" class="btn ghost" data-slend="1">${r.ph==="pu"?"Stop here (no badge)":"End and save"}</button></div></div>` }
+  const plan=SL_SS.map((ss,si)=>{ const mv=slMv(o,si,"base"); if(!mv.length) return ""; const pu=slMv(o,si,"pu");
+    return `<div class="sthead">${ss.n} · ${slRounds(o,si,"base")} rounds${pu.length<mv.length?` · Plus Ultra: ${pu.map(m=>m.n).join(" only, ")} only`:""}</div>${mv.map(m=>`<div class="qrow"><div style="min-width:0"><div class="qn">${esc(m.n)}</div><div class="qm">${m.reps}${m.per||""}</div>${m.cue?`<div class="qc">${esc(m.cue)}</div>`:""}</div><div></div>${qplay(m)}</div>`).join("")}` }).join("");
+  let log="";
+  if(h){ const ids=SL_ALL.filter(m=>(h.s[m.id]||[]).length); const mm=h.m||{};
+    log=`<div class="card"><div class="row between"><span class="label">Today's log · ${h.d.slice(5).replace("-","/")}</span>${mm.badge?`<span class="pill hot">PLUS ULTRA!</span>`:mm.base?`<span class="pill ok">Base ✓</span>`:`<span class="pill">partial</span>`}</div>
+      <div class="row" style="margin:8px 0"><label class="label" for="slMin">Total time (min)</label><input id="slMin" type="number" inputmode="decimal" step="0.5" style="width:90px" data-slmin="1" value="${mm.sec?+(mm.sec/60).toFixed(1):""}"></div>
+      ${ids.map(m=>{ const b=SL_SS.findIndex(ss=>ss.mv.some(x=>x.id===m.id)||(m.id==="bss"&&ss===SL_SS[1])); const br=b<0?1:slRounds(mm.opts||o,b,"base"), len=h.s[m.id].length;
+        return qRow("qsl",m,len,m.id==="pullapart"?"finisher":len>br?`rounds 1-${br} base · ${br+1}-${len} Plus Ultra`:`${len} rounds`) }).join("")}
+      <p class="small muted" style="margin-top:6px">Edit any number. ${mm.pu==="partial"?"Plus Ultra stopped partway: reps kept, no badge.":""}</p></div>` }
+  const hist=(qrec("qsl").hist||[]).slice(-10).reverse().map(x=>{ const m=x.m||{}; return `<tr><td>${x.d.slice(5).replace("-","/")}</td><td class="mono">${m.sec?fmtDur(m.sec):"—"}</td><td>${m.base?"✓":"—"}</td><td>${m.badge?"🏅 Plus Ultra":m.pu==="partial"?"partial":"—"}</td></tr>` }).join("");
+  return `${qTop("qsl","Bodyweight + band",`3 rounds of each superset, in order. No rest between the two moves; 20 s rest between rounds (skippable).`,"13-15 min")}
+  <div class="stack" style="margin-top:10px">
+  <div class="banner">Every other day. Not on SHRED days.</div>
+  ${knoteQ(o.knee?"no squats or glute bridges, badge still counts":"")}
+  ${resume}
+  ${r?"":`<button type="button" class="btn primary bigstart" data-slstart="1">▶ Start</button>`}
+  <div class="card stack"><span class="label">Options</span>
+   ${ck("slSplit",o.split,"Push-up split 10 + 10","Superset 1 becomes 6 rounds of 10 push-ups + 10 rows; Plus Ultra adds 4 more.")}
+   ${ck("slHold",o.hold,"Hold squats at 3 rounds","Plus Ultra skips squats but keeps lateral raises. Still earns the badge.")}
+   ${ck("slBss",o.bss,"Squat swap: Bulgarian split squats","10 per leg. Only after PT clearance.")}
+   <p class="small muted">Options lock in when you press Start. Optional finisher (25 band pull-aparts) is offered at the end.</p></div>
+  <div class="card"><div class="row between"><span class="label">The workout</span><span class="pill">${n} Plus Ultra</span></div>${plan}<div class="sthead">Optional finisher</div><div class="qrow"><div><div class="qn">${SL_FIN.n}</div><div class="qm">25</div></div><div></div>${qplay(SL_FIN)}</div></div>
+  ${log}
+  ${hist?`<div class="card"><div class="label">History</div><div class="tbl"><table><tr><th>Day</th><th>Time</th><th>Base</th><th>Plus Ultra</th></tr>${hist}</table></div></div>`:""}
+  </div>` }
 const STRETCH = [["Cat-cow","60 s"],["World's greatest stretch","30 s / side"],["Deep (Asian) squat","30 s hold + 30 s rocking"],["Half-kneeling thoracic rotations","30 s"],["Wall slides","60 s"]];
 const WARM = {
  upper:[["Arm circles","5 each way"],["Band over-and-backs","5"],["Band pull-aparts","10"],["Band external rotations","10 / side"],["Weighted external rotations","10 / side"],["Band internal rotations (light)","10 / side"],["Wall slides","10"]],
@@ -645,7 +1072,9 @@ if (SYNC_OFF) S.status = "local";
     const fs = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
     const app = initializeApp(FIREBASE_CONFIG, "shredcoach");
     await au.signInAnonymously(au.getAuth(app));
-    const ref = fs.doc(fs.getFirestore(app), "checklist", "shredcoach");
+    // persistent IndexedDB cache so offline writes survive the app closing (localStorage mirror is in put())
+    let db; try{ db = fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})}) }catch(e){ db = fs.getFirestore(app) }
+    const ref = fs.doc(db, "checklist", "shredcoach");
     let first = true;
     fs.onSnapshot(ref, snap=>{
       if(!snap.exists()){
@@ -799,7 +1228,7 @@ function schedKey(){ const h=homeKey(); return h? "h_"+h+(kneeMode()?"k":"") : s
 function settings(){ const s=Object.assign({split:"4",ver:"1",start:TODAY,verStart:TODAY,wt:"17:30",wake:"06:30",bed:"22:30",bw:"",sched:null,swaps:{}},get("settings")); s.swaps=s.swaps||{}; return s }
 function prog(){ const s=settings(), h=homeKey(); if(h) return homeProg(h); return PROGRAMS[s.split] }
 function schedule(){ const s=settings(), p=prog(), sk=schedKey(); const sc={}; for(let d=0;d<7;d++){ let v= s.sched&&s.sched[sk]&&s.sched[sk][d]!==undefined ? s.sched[sk][d] : (p.sched[d]||""); if(v&&!p.keys.includes(v)&&!EXTRA[v]) v=""; sc[d]=v } return sc }
-function workout(key){ const w=workout0(key); return homeKey()&&!EXTRA[key]? w : kneeify(w) }
+function workout(key){ const w=workout0(key); if(w&&w.plyo) return w; if(w&&w.quick) return quickWk(w); return homeKey()&&!EXTRA[key]? w : kneeify(w) }
 function workout0(key){ const s=settings(), p=prog(); if(EXTRA[key]) return EXTRA[key]; const len=s.len||"full"; const h=homeKey(); if(h){ const P=HOME_PROGS[h], ss=len!=="full"; return {name:P.names[key]+(ss?" · 30 min supersets":""), ex:(ss?P.ss:P.full)[key]||[], homeProg:h} } const ex= len==="30"? TS30[s.split][key] : len==="15"? TS15[s.split][key] : p.v[s.ver][key]; return {name:p.names[key]+(len==="full"?"":" · "+len+" min"), ex} }
 function warmType(key){ if(prog()===PROGRAMS[3]) return "both"; return /^L/.test(key)?"lower":"upper" }
 function weeksSince(d){ const st=new Date(d+"T00:00"); const n=Math.floor((new Date(TODAY+"T00:00")-st)/864e5); return n<0?1:Math.floor(n/7)+1 }
@@ -811,6 +1240,7 @@ function dayScore(date){ const r=get("day-"+date); const c=Object.assign({},r.c|
 function parseReps(r){
   if(/^RP30/.test(r)) return {rp:1,lo:30,hi:30,label:"30 total · rest-pause"+(/side/.test(r)?" / side":"")};
   if(/^1-3 short/.test(r)) return {bw:1,lo:1,hi:30,label:"near failure (≤30)"+(/leg/.test(r)?" / leg":"")};
+  if(r==="AMRAP") return {lo:1,hi:99,fail:1,label:"as many as you can"};
   if(r==="RPT") return {rr:[[6,8],[8,10],[10,12]],rpt:1,label:"RPT 6-8 / 8-10 / 10-12"};
   if(/\+F$/.test(r)){ const n=parseInt(r); return {lo:n,hi:99,fail:1,label:n+"+ (last set to failure)"} }
   const per=(r.match(/\/(leg|side)$/)||[])[1]; const core=r.replace(/\/(leg|side)$/,"");
@@ -821,12 +1251,17 @@ function parseReps(r){
 function rngFor(pr,i){ return pr.rr? pr.rr[i]||pr.rr[pr.rr.length-1] : [pr.lo,pr.hi] }
 function fmtRest(s){ if(!s) return "—"; if(s===150) return "2-3 min"; if(s===105) return "1.5-2 min"; if(s<60) return s+"s"; const m=s/60; return (m%1? m.toFixed(1):m)+" min" }
 function incFor(name){ if(/Band/.test(name)) return 0; if(/Deadlift(?!.*Romanian)|Back Squat|Leg Press|Hip Thrust(?!.*Single)/.test(name)&&!/Dumbbell/.test(name)) return 10; if(/Plank|Bird Dog|Dead Bug|Palloff|Push-Ups|Hang|Wall Slides|Abductions|Circles/.test(name)) return 0; if(/Lateral|Face Pull|Rear Delt|Curl(?!.*Leg)|Extension(?!s)|Crunch/.test(name)) return 2.5; return 5 }
-function ytLink(name){ const id=YT[name]; return id? "https://youtu.be/"+id : "https://www.youtube.com/results?search_query="+encodeURIComponent("Jeremy Ethier "+name.replace(/\(.*?\)/g,"")) }
+function ytLink(name){ const id=YT[name]; if(!id&&PLYO_KEYS.some(([k])=>EXTRA[k].ex.some(e=>e.n===name))){ const v=PLYO_KEYS.some(([k])=>EXTRA[k].vid&&EXTRA[k].ex.some(e=>e.n===name)); return "https://www.youtube.com/results?search_query="+encodeURIComponent((v?"P90X plyometrics ":"physical therapy plyometric ")+name) } if(!id&&EXTRA.qmin.ex.some(e=>e.n===name)) return "https://www.youtube.com/results?search_query="+encodeURIComponent(name); return id? "https://youtu.be/"+id : "https://www.youtube.com/results?search_query="+encodeURIComponent("Jeremy Ethier "+name.replace(/\(.*?\)/g,"")) }
 function t2m(t){ const [h,m]=t.split(":").map(Number); return h*60+m }
 function m2t(m){ m=((Math.round(m)%1440)+1440)%1440; let h=Math.floor(m/60), mm=m%60; const ap=h>=12?"pm":"am"; return (h%12||12)+":"+pad(mm)+" "+ap }
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>t.hidden=true,2200) }
 const ui = {tab:"train",day:TODAY,wk:null,open:{},swapOpen:{}};
 
+function plyoAdvice(hist){
+  const prev=hist.filter(h=>h.d!==TODAY).slice(-1)[0], ps=prev?(prev.sets||[]).filter(x=>x&&x[0]!==""&&x[0]!=null).map(x=>+x[0]):[];
+  if(!ps.length) return {cls:"",txt:"Log your knee pain each set. 0-2 is fine, over 2 means stop."};
+  const mx=Math.max(...ps), last="Last "+prev.d.slice(5).replace("-","/")+": knee pain up to "+mx+"/10. ";
+  return mx>2? {cls:"down",txt:last+"Do an easier stage today, and tell your PT."} : {cls:"",txt:last+"Same dose today. Make the landings quieter, don't add reps."} }
 /* double-progression advice from the last logged session */
 function advice(name,pr,hist){
   const prev = hist.filter(h=>h.d!==TODAY).slice(-1)[0];
@@ -857,11 +1292,11 @@ function render(fromSync){
   const s=settings(), p=prog();
   $("#weekPill").textContent = "Week "+weekNo()+(isDeload()?" · Deload":"");
   $("#weekPill").className = "pill"+(isDeload()?" hot":"");
-  $("#hdrSub").textContent = homeKey()? "SHRED 2.0 · "+prog().label : "SHRED 2.0 · "+s.split+"-day V"+s.ver;
+  $("#hdrSub").textContent = "SHRED 2.0 · App v"+APP_VER+" · "+WHATS_NEW[0].d.replace(/, \d{4}$/,"");
   if(fromSync && document.activeElement && document.activeElement.tagName==="INPUT") return;
   const v=$("#view");
   if(ui.tab==="today") v.innerHTML=viewToday();
-  if(ui.tab==="train") v.innerHTML=viewTrain();
+  if(ui.tab==="train"){ v.innerHTML=viewTrain(); v.querySelectorAll(".seg").forEach(g=>{ const o=g.querySelector(".on"); if(o) g.scrollLeft=Math.max(0,o.offsetLeft-g.offsetLeft-(g.clientWidth-o.offsetWidth)/2) }) }
   if(ui.tab==="fuel") v.innerHTML=viewFuel();
   if(ui.tab==="guide") v.innerHTML=viewGuide();
 }
@@ -877,7 +1312,7 @@ function viewToday(){
   const ck=(k,t,s)=>`<button type="button" class="check ${c[k]?"on":""}" data-ck="${k}"><span class="box">✓</span><span><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:""}</span></button>`;
   let session="";
   if(plan.w){ const w=workout(plan.w); session+=ck("w_"+plan.w,w.name+" workout",w.ex.length+" exercises · ~60 min incl. warm-up"); }
-  plan.extras.forEach(e=>session+=ck("x_"+e,EXTRA[e].name, e==="shoulder"?"6 moves, ~5 min · every day, light":e==="shoulder3"?"7 moves, ~12 min · Tue/Thu/Sat, light weights":e==="prehab"?"4 moves, ~5 min":"2-move circuit × 3, after lifting or on a rest day"));
+  plan.extras.forEach(e=>session+=ck("x_"+e,EXTRA[e].name, e==="shoulder"?"6 moves, ~5 min · every day, light":e==="shoulder3"?"7 moves, ~12 min · Tue/Thu/Sat, light weights":e==="prehab"?"4 moves, ~5 min":EXTRA[e].quick?"Quick workout":EXTRA[e].plyo?EXTRA[e].ex.length+" moves · 48 hours before the next one":"2-move circuit × 3, after lifting or on a rest day"));
   const isToday=date===TODAY;
   const go = plan.w || plan.extras[0];
   return `
@@ -959,9 +1394,26 @@ function timelineCard(){
 
 function viewTrain(){
   const s=settings(), p=prog(), plan=dayPlan(TODAY);
-  const keys=[...p.keys,"shoulder3","abs1","abs2",...(kneeMode()?[]:["prehab"]),...(p.home?[]:["home"])];
-  const wk = keys.includes(ui.wk)? ui.wk : (plan.w || plan.extras[0] || p.keys[0]); ui.wk=wk;
-  const seg=keys.map(k=>`<button type="button" class="${k===wk?"on":""}" data-wk="${k}">${EXTRA[k]?({shoulder3:"Shoulder",abs1:"Abs 1",abs2:"Abs 2",prehab:"Prehab",home:"No equipment"}[k]||EXTRA[k].name):p.names[k]}</button>`).join("");
+  const keys=[...p.keys,"shoulder3","abs1","abs2",...(kneeMode()?[]:["prehab"]),...(p.home?[]:["home"]),"quick","plyo"];
+  if(/^plyo\d/.test(ui.wk||"")){ ui.plyo=ui.wk; ui.wk="plyo" }
+  if(Q_KEYS.includes(ui.wk)){ ui.quick=ui.wk; ui.wk="quick" }
+  let chip = keys.includes(ui.wk)? ui.wk : (plan.w || plan.extras[0] || p.keys[0]);
+  if(/^plyo\d/.test(chip)){ ui.plyo=chip; chip="plyo" }
+  if(Q_KEYS.includes(chip)){ ui.quick=chip; chip="quick" }
+  ui.wk=chip;
+  const wk = chip==="plyo"? (ui.plyo||s.plyoStage||"plyo1") : chip, isPl=chip==="plyo", locked=isPl&&plyoLocked(wk);
+  const seg=keys.map(k=>`<button type="button" class="${k===chip?"on":""}" data-wk="${k}">${k==="plyo"?"Plyo":k==="quick"?"Quick":EXTRA[k]?({shoulder3:"Shoulder",abs1:"Abs 1",abs2:"Abs 2",prehab:"Prehab",home:"No equipment"}[k]||EXTRA[k].name):p.names[k]}</button>`).join("");
+  const onLine=`<div class="row between" style="margin-bottom:10px"><button type="button" class="linkbtn" data-more="1" style="all:unset;cursor:pointer;flex:1"><b>You're on:</b> ${[p.home?{bands:"Bands",db:"Dumbbells",bw:"Bodyweight"}[p.home]:"Full home gym · "+s.split+"-day V"+s.ver, p.home?(s.len&&s.len!=="full"?"30 min supersets":"Full length"):({full:"Full ~60 min","30":"30 min","15":"15 min"}[s.len||"full"]), kneeMode()?"Knee mode":"", s.dbMode&&!p.home?"Barbell → DB swaps":""].filter(Boolean).join(" · ")}</button>${p.home?"":`<button type="button" class="btn sm ghost" data-tab="guide">Version</button>`}</div>`;
+  const more=`<details class="g" id="moreOpts" style="margin-top:12px"${ui.more?" open":""}><summary><h3>More options</h3></summary><div class="gb">
+  <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><span class="label">Equipment</span>${[["","Full home gym"],["bands","Bands"],["db","Dumbbells"],["bw","Bodyweight"]].map(([v,l])=>`<button type="button" class="btn sm ${(homeKey()||"")===v?"primary":"ghost"}" data-home="${v}">${l}</button>`).join("")}</div>
+  ${p.home?"":`<button type="button" class="check ${s.dbMode?"on":""}" data-dbmode="1" style="margin-bottom:10px"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Swap barbell lifts for dumbbells</div><div class="s">Regular SHRED program, but bench, squat, deadlift, rows and overhead press use dumbbells. Cable moves stay.</div></span></button>`}
+  <button type="button" class="check ${s.kneeMode?"on":""}" data-kneemode="1" style="margin-bottom:10px"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Knee mode</div><div class="s">Seated/lying stand-ins for anything that loads the knee or needs you standing. Turn off when you're cleared; your normal program and logs are untouched.</div></span></button>
+  </div></details>`;
+  if(chip==="quick") return `<h2>Workouts</h2>
+  ${onLine}
+  <div class="seg">${seg}</div>
+  ${viewQuick()}
+  ${more}`;
   const w=workout(wk);
   let wu="";
   if(!EXTRA[wk]){
@@ -975,7 +1427,9 @@ function viewTrain(){
   }
   const hasSS = w.ex.some(e=>e.ss), hasTri=w.ex.some(e=>/3$/.test(e.ss||"")), hasRP=w.ex.some(e=>/^RP/.test(e.r));
   const tips=[];
-  if(w.circuit) tips.push("Circuit: one set of each back to back, rest 2 min, 3 rounds. Work up to 3×15, then add weight. Not on back-to-back days.");
+  if(isPl){ tips.push("Go when you're fresh, not after leg work. Warm up 5 minutes first: easy bike or walk, then a few slow squats.","Quality, not burnout. End the set when a landing gets loud or crooked. Max 2 plyo sessions a week.","Log knee pain 0-10 in the first box, reps or seconds in the second.");
+    if(w.vid) tips.push("Each block is 4 moves: go through A1 to A4, repeat them, water, then the same with B1 to B4."); }
+  else if(w.circuit) tips.push("Circuit: one set of each back to back, rest 2 min, 3 rounds. Work up to 3×15, then add weight. Not on back-to-back days.");
   else if(w.home) tips.push("No-equipment routine (from SHRED 1.0), 3-4×/week with a rest day between. Every set 1-3 reps short of failure; if a set goes past 30 reps, move to the harder variation. Supersets: 30-45s between moves.");
   else if(hasSS) tips.push("Supersets (A1/A2…): first move, rest 1 min, second move, rest 1 min, repeat for all sets.");
   if(wk==="shoulder3") tips.push("Light weights, slow reps. 3×/week with a day between (e.g. Tue/Thu/Sat or whenever you can). Skip any move your PT already gave you that day. Sharp pain = stop.");
@@ -985,32 +1439,29 @@ function viewTrain(){
   if(p.noLower&&w.homeProg) tips.push("Knee mode: Lower and Legs days are hidden. Those days are for your PT exercises.");
   if(hasTri) tips.push("Tri-sets (A1/A2/A3): 30s between moves, 1 min after each round.");
   if(hasRP) tips.push("Rest-pause: as many reps as you can, rest 15-20s, go again, until you hit 30 total. Log each mini-set.");
-  const note = (tips.length?`<details class="g"><summary><h3>How this workout works</h3></summary><div class="gb">${tips.map(t=>`<p class="small">${t}</p>`).join("")}</div></details>`:"")+`<p class="small muted" style="margin:2px 0">Tap an exercise to log weight and reps.</p>`;
+  const note = (tips.length?`<details class="g"><summary><h3>How this workout works</h3></summary><div class="gb">${tips.map(t=>`<p class="small">${t}</p>`).join("")}</div></details>`:"")+`<p class="small muted" style="margin:2px 0">${locked?"Locked for now. You can still look through it":isPl?"Tap an exercise for how to do it and to log it":"Tap an exercise to log weight and reps"}.</p>`;
   const len=s.len||"full";
   const lenSeg = EXTRA[wk]? "" : `<div class="row" style="gap:6px;margin-top:10px"><span class="label">Length</span>${(p.home?[["full","Full (as written)"],["30","30 min supersets"]]:[["full","Full ~60 min"],["30","30 min"],["15","15 min"]]).map(([v,l])=>`<button type="button" class="btn sm ${(p.home&&len==="15"?"30":len)===v?"primary":"ghost"}" data-len="${v}">${l}</button>`).join("")}</div>${len!=="full"&&!p.home?`<p class="small muted">Time-saving version of your ${s.split}-day routine (same for V1-V3). Use it all week or just on busy days.</p>`:""}`;
   const verWk = weeksSince(s.verStart||s.start);
   return `<h2>Workouts</h2>
-  <div class="row between" style="margin-bottom:10px"><button type="button" class="linkbtn" data-more="1" style="all:unset;cursor:pointer;flex:1"><b>You're on:</b> ${[p.home?{bands:"Bands",db:"Dumbbells",bw:"Bodyweight"}[p.home]:"Full home gym · "+s.split+"-day V"+s.ver, p.home?(s.len&&s.len!=="full"?"30 min supersets":"Full length"):({full:"Full ~60 min","30":"30 min","15":"15 min"}[s.len||"full"]), kneeMode()?"Knee mode":"", s.dbMode&&!p.home?"Barbell → DB swaps":""].filter(Boolean).join(" · ")}</button>${p.home?"":`<button type="button" class="btn sm ghost" data-tab="guide">Version</button>`}</div>
+  ${onLine}
   <div class="seg">${seg}</div>
   ${lenSeg}
+  ${isPl?plyoHead(wk):""}
   <div class="stack" style="margin-top:12px">
     ${isDeload()?`<div class="banner">Deload week: half the sets, ~20% lighter.</div>`:""}
     ${!p.home&&verWk>=8&&+s.ver<3?`<div class="banner">Week ${verWk} on V${s.ver}. When you're ready, switch to V${+s.ver+1} (Guide → Version). 8-12 weeks per version.</div>`:""}
     ${w.knee?`<div class="banner">Knee mode: do your PT exercises first (<a href="https://rlan214.github.io/recovery-daily/" target="_blank" rel="noopener">Recovery Daily</a>). Skip anything that hurts or your PT hasn't cleared yet.</div>`:""}
     ${wu}${note}
-    ${w.ex.map((e,i)=>exCard(wk,e,i)).join("")}
+    ${locked?`<div class="card"><div class="label">What's in it</div><ul>${w.ex.map(e=>`<li>${esc(e.n)}</li>`).join("")}</ul></div>`:w.ex.map((e,i)=>exCard(wk,e,i)).join("")}
   </div>
-  ${(()=>{ const ck=(EXTRA[wk]?"x_":"w_")+wk, done=!!((get("day-"+TODAY).c||{})[ck]); return `<button type="button" class="btn ${done?"ghost":"primary"} finish" data-finish="${wk}">${done?"Done today ✓ · tap to undo":"Finish workout ✓"}</button>` })()}
-  <p class="small muted" style="margin-top:16px">Push every set to 1-3 reps short of failure with clean form. First couple of weeks, just find your weights.</p>
-  <details class="g" id="moreOpts" style="margin-top:12px"${ui.more?" open":""}><summary><h3>More options</h3></summary><div class="gb">
-  <div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><span class="label">Equipment</span>${[["","Full home gym"],["bands","Bands"],["db","Dumbbells"],["bw","Bodyweight"]].map(([v,l])=>`<button type="button" class="btn sm ${(homeKey()||"")===v?"primary":"ghost"}" data-home="${v}">${l}</button>`).join("")}</div>
-  ${p.home?"":`<button type="button" class="check ${s.dbMode?"on":""}" data-dbmode="1" style="margin-bottom:10px"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Swap barbell lifts for dumbbells</div><div class="s">Regular SHRED program, but bench, squat, deadlift, rows and overhead press use dumbbells. Cable moves stay.</div></span></button>`}
-  <button type="button" class="check ${s.kneeMode?"on":""}" data-kneemode="1" style="margin-bottom:10px"><span class="box">✓</span><span><div class="t" style="text-decoration:none;color:var(--ink)">Knee mode</div><div class="s">Seated/lying stand-ins for anything that loads the knee or needs you standing. Turn off when you're cleared; your normal program and logs are untouched.</div></span></button>
-  </div></details>`;
+  ${locked?"":(()=>{ const ck=(EXTRA[wk]?"x_":"w_")+wk, done=!!((get("day-"+TODAY).c||{})[ck]); return `<button type="button" class="btn ${done?"ghost":"primary"} finish" data-finish="${wk}">${done?"Done today ✓ · tap to undo":"Finish workout ✓"}</button>` })()}
+  ${isPl?"":`<p class="small muted" style="margin-top:16px">Push every set to 1-3 reps short of failure with clean form. First couple of weeks, just find your weights.</p>`}
+  ${more}`;
 }
 
 function exCard(wk,e,i){
-  const s=settings();
+  const s=settings(), isPl=!!(EXTRA[wk]||{}).plyo;
   const swapKey=(e.kn?"knee|":"")+s.split+"|"+e.n;
   const res = resolveName(e), name=res.name;
   const pr = parseReps(e.r);
@@ -1027,10 +1478,10 @@ function exCard(wk,e,i){
   for(let j=0;j<nSets;j++){
     const [lo,hi]=rngFor(pr,j); const t=today[j]||["",""]; const pv=prev[j]||[];
     rows+=`<div class="n">${pr.rp?"Mini ":""}${j+1}${pr.rr?`<br><span style="font-size:10px">${lo}-${hi}</span>`:""}</div>
-      <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${j+1} weight" data-set="${key}|${j}|0" value="${t[0]??""}" placeholder="${pv[0]??(homeKey()==="bands"&&/Band/.test(name)?"band":homeKey()==="bw"?"+lb":"lb")}">
+      <input type="number" inputmode="decimal" step="0.5" aria-label="Set ${j+1} ${isPl?"knee pain 0 to 10":"weight"}" data-set="${key}|${j}|0" value="${t[0]??""}" placeholder="${isPl?"0-10":pv[0]??(homeKey()==="bands"&&/Band/.test(name)?"band":homeKey()==="bw"?"+lb":"lb")}">
       <input type="number" inputmode="numeric" aria-label="Set ${j+1} ${pr.unit||"reps"}" data-set="${key}|${j}|1" value="${t[1]??""}" placeholder="${pv[1]??(pr.unit?"sec":"reps")}">`;
   }
-  const a=advice(name,pr,hist);
+  const a=isPl?plyoAdvice(hist):advice(name,pr,hist);
   const alts=e.kn? KNEE_POOL[e.kcat].filter(n=>n!==e.kn) : (ALT[e.n]||[]);
   const cue = name===e.n ? (e.note||CUE[e.n]||"") : (CUE[name]||"Same sets, reps and rest as the original.");
   return `<div class="card ex">
@@ -1048,7 +1499,7 @@ function exCard(wk,e,i){
     ${open?`<div class="exb">
       <div class="tip ${a.cls}">${esc(a.txt)}</div>
       ${cue?`<p class="small">${esc(cue)}</p>`:""}
-      <div class="sets"><div class="h">Set</div><div class="h">Weight</div><div class="h">${pr.unit?"Seconds":"Reps"}</div>${rows}</div>
+      <div class="sets"><div class="h">Set</div><div class="h">${isPl?"Knee pain":"Weight"}</div><div class="h">${pr.unit?"Seconds":"Reps"}</div>${rows}</div>
       <div class="row">
         ${e.rest?`<button type="button" class="btn sm primary" data-timer="${pr.rp?20:e.rest}">${pr.rp?"20s mini-rest":"Start rest timer"}</button>`:""}
         <a class="btn sm ghost" href="${ytLink(name)}" target="_blank" rel="noopener" style="text-decoration:none">▶ ${YT[name]?"Watch tutorial":"Find on YouTube"}</a>
@@ -1197,14 +1648,33 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.day){ ui.day=t.dataset.day; render(); return }
   if(t.dataset.ck){ const id="day-"+ui.day; const r=get(id); r.c=r.c||{}; r.c[t.dataset.ck]=!r.c[t.dataset.ck]; put(id,r); render(); return }
   if(t.dataset.go){ ui.tab="train"; ui.wk=t.dataset.go; render(); window.scrollTo(0,0); return }
-  if(t.dataset.wk){ ui.wk=t.dataset.wk; render(); return }
+  if(t.dataset.pstage){ ui.plyo=t.dataset.pstage; const s=get("settings"); s.plyoStage=ui.plyo; put("settings",s); render(); return }
+  if(t.dataset.pgate){ const s=get("settings"); s.plyoGate=Object.assign({},s.plyoGate||{}); s.plyoGate[t.dataset.pgate]=!s.plyoGate[t.dataset.pgate]; put("settings",s); render(); return }
+  if(t.dataset.q){ ui.quick=t.dataset.q; render(); window.scrollTo(0,0); return }
+  if(t.dataset.qback){ ui.quick=null; render(); window.scrollTo(0,0); return }
+  if(t.dataset.qopt){ const k=t.dataset.qopt, v=t.dataset.v; qsave({[k]: v===undefined? !qset()[k] : k==="q7rep"? +v : v}); if(k==="parGear"&&qtoday("qpar")) qwrite("qpar",()=>{}); render(); return }
+  if(t.dataset.qstart){ qtStart(t.dataset.qstart); return }
+  if(t.dataset.parnudge){ qsave({parNudge:TODAY}); render(); return }
+  if(t.dataset.slstart){ slStart(); return }
+  if(t.dataset.slresume){ slOpen(); return }
+  if(t.dataset.slend){ const r=slRun(); if(r&&!r.i&&r.ph==="base"&&!qtoday("qsl")){ put("slrun",{}); render(); return } slEnd(null); return }
+  if(t.dataset.slx){ slClose(); return }
+  if(t.dataset.slnext){ slNext(); return }
+  if(t.dataset.slgo){ slGo(t.dataset.slgo); return }
+  if(t.dataset.slstop){ slGo("fin"); return }
+  if(t.dataset.slfin){ const v=$("#slFin").value; slEnd(v===""?0:+v); return }
+  if(t.dataset.slskip){ slEnd(null); return }
+  if(t.dataset.slm||t.dataset.slfm){ const inp=$(t.dataset.slm?"#slRep":"#slFin"), v=Math.max(0,(+inp.value||0)+(+(t.dataset.slm||t.dataset.slfm))); inp.value=v; if(t.dataset.slm){ const r=slRun(); r.cur=v; put("slrun",r) } return }
+  if(t.dataset.whatsnew){ showNew(); return }
+  if(t.dataset.newx){ $("#newpop").hidden=true; return }
+  if(t.dataset.wk){ ui.wk=t.dataset.wk; if(ui.wk==="quick") ui.quick=null; render(); return }
   if(t.dataset.open!==undefined){ ui.open[t.dataset.open]=!ui.open[t.dataset.open]; render(); return }
   if(t.dataset.swapopen){ ui.swapOpen[t.dataset.swapopen]=!ui.swapOpen[t.dataset.swapopen]; render(); return }
   if(t.dataset.swap){ const s=get("settings"); s.swaps=s.swaps||{}; if(t.dataset.clear) delete s.swaps[t.dataset.swap]; else s.swaps[t.dataset.swap]=t.dataset.alt; put("settings",s); render(); return }
   if(t.dataset.len){ const s=get("settings"); s.len=t.dataset.len; put("settings",s); render(); return }
   if(t.dataset.more){ ui.more=true; render(); const m=$("#moreOpts"); if(m) m.scrollIntoView({behavior:"smooth"}); return }
   if(t.dataset.finish){ const wk=t.dataset.finish, ck=(EXTRA[wk]?"x_":"w_")+wk, id="day-"+TODAY, r=get(id); r.c=r.c||{}; r.c[ck]=!r.c[ck]; put(id,r);
-    let n=0; workout(wk).ex.forEach(e=>{ const nm=resolveName(e).name, pr=parseReps(e.r), h=(get("ex-"+slug(nm)+(pr.rp?"-rp":""),{hist:[]}).hist||[]).find(x=>x.d===TODAY); if(h) n+=(h.sets||[]).filter(x=>x&&x[1]!==""&&x[1]!=null).length });
+    let n=0; if(EXTRA[wk]&&EXTRA[wk].quick&&!EXTRA[wk].min) n=qCount(wk); else workout(wk).ex.forEach(e=>{ const nm=resolveName(e).name, pr=parseReps(e.r), h=(get("ex-"+slug(nm)+(pr.rp?"-rp":""),{hist:[]}).hist||[]).find(x=>x.d===TODAY); if(h) n+=(h.sets||[]).filter(x=>x&&x[1]!==""&&x[1]!=null).length });
     render(); toast(r.c[ck]? "Nice. "+n+(n===1?" set":" sets")+" logged · checked off on Today" : "Unchecked"); return }
   if(t.dataset.home!==undefined){ const s=get("settings"); s.home=t.dataset.home; put("settings",s); ui.wk=null; render(); toast(s.home?HOME_PROGS[s.home].label+" on":"Back to your full home-gym program"); return }
   if(t.dataset.kneemode!==undefined){ const s=get("settings"); s.kneeMode=!settings().kneeMode; put("settings",s); render(); toast(s.kneeMode?"Knee mode on":"Knee mode off · back to the full program"); return }
@@ -1217,7 +1687,7 @@ document.addEventListener("click",async ev=>{
 });
 $("#importFile").addEventListener("change",async ev=>{
   const f=ev.target.files[0]; if(!f) return;
-  try{ const obj=JSON.parse(await f.text()); let n=0; Object.keys(obj).forEach(k=>{ if(/^(day-|ex-|settings$)/.test(k)){ put(k,obj[k]); n++ } }); toast("Imported "+n+" records"); render() }catch(e){ toast("That file isn't a Shred Coach backup") }
+  try{ const obj=JSON.parse(await f.text()); let n=0; Object.keys(obj).forEach(k=>{ if(/^(day-|ex-|q-|sl|settings$)/.test(k)){ put(k,obj[k]); n++ } }); toast("Imported "+n+" records"); render() }catch(e){ toast("That file isn't a Shred Coach backup") }
   ev.target.value="";
 });
 document.addEventListener("input",ev=>{
@@ -1229,6 +1699,10 @@ document.addEventListener("input",ev=>{
     h.sets[+j][+f]= el.value===""?"":+el.value;
     r.hist=r.hist.slice(-60); put(id,r); return;
   }
+  if(el.dataset.qset){ const [k,id,j]=el.dataset.qset.split("|"); qwrite(k,h=>{ const a=h.s[id]=h.s[id]||[]; while(a.length<=+j) a.push(""); a[+j]=el.value===""?"":+el.value }); return }
+  if(el.dataset.emomrep){ const e=Object.assign({},qset().emom); e[el.dataset.emomrep]=el.value===""?"":+el.value; qsave({emom:e}); return }
+  if(el.id==="slRep"){ const r=slRun(); if(r){ r.cur=el.value; put("slrun",r) } return }
+  if(el.dataset.slmin){ const v=el.value; qwrite("qsl",h=>{ h.m=h.m||{}; h.m.sec=v===""?0:Math.round(+v*60) }); return }
   if(el.id==="wIn"){ const id="day-"+ui.day; const r=get(id); r.wt=el.value===""?null:+el.value; put(id,r); return }
   if(el.id==="stepsIn"){ const id="day-"+ui.day; const r=get(id); r.steps=el.value===""?null:+el.value; put(id,r); return }
   const map={sWt:"wt",sWake:"wake",sBed:"bed",sStart:"start",sBw:"bw"};
@@ -1241,6 +1715,7 @@ document.addEventListener("change",ev=>{
   if(el.dataset.sd!==undefined){ const s=get("settings"); const sp=schedKey(); s.sched=s.sched||{}; s.sched[sp]=Object.assign({},schedule(),s.sched[sp]||{}); s.sched[sp][el.dataset.sd]=el.value; put("settings",s); render(); return }
   if(["sWt","sWake","sBed","sStart","sBw"].includes(el.id)) render();
   if(el.id==="stepsIn"||el.id==="wIn") render();
+  if(el.dataset.emomrep) render();
 });
 
 /* rest timer */
@@ -1258,8 +1733,26 @@ function tick(){
 function beep(){ try{ if(!actx) return; [0,.25].forEach(d=>{const o=actx.createOscillator(),gn=actx.createGain();o.frequency.value=880;gn.gain.value=.15;o.connect(gn);gn.connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.15)}) }catch(e){} }
 $("#tPlus").onclick=()=>{ tEnd=Math.max(tEnd,Date.now())+30000; $("#timer").classList.remove("done"); clearInterval(tInt); tInt=setInterval(tick,250); tick() };
 $("#tStop").onclick=()=>{ clearInterval(tInt); $("#timer").hidden=true };
+$("#qtX").onclick=qtClose;
+$("#qtPause").onclick=()=>{ if(QT.paused){ QT.end=Date.now()+QT.left; QT.paused=false } else { QT.left=QT.end-Date.now(); QT.paused=true } qtDraw() };
+$("#qtSkip").onclick=()=>{ if(QT.i>=QT.segs.length){ qtClose(); return } if(QT.paused){ QT.paused=false } QT.end=Date.now(); qtTick() };
+$("#qtEm").onclick=()=>{ QT.em=true; qtDraw() };
+document.addEventListener("visibilitychange",()=>{ if(!$("#slrun").hidden){ const r=slRun(); if(document.hidden){ if(r){ slFold(r); put("slrun",r) } SLR.t0=0 } else { SLR.t0=Date.now(); if(navigator.wakeLock&&!SLR.wl) navigator.wakeLock.request("screen").then(l=>SLR.wl=l).catch(()=>{}) } } if(!document.hidden&&!$("#qt").hidden&&QT.i<QT.segs.length&&navigator.wakeLock&&!QT.wl) navigator.wakeLock.request("screen").then(l=>QT.wl=l).catch(()=>{}) });
+/* offline indicator */
+function netPill(){ $("#offl").hidden=navigator.onLine!==false }
+addEventListener("online",netPill); addEventListener("offline",netPill); netPill();
 
 render();
+if(slRun()&&!sessionStorage.getItem("sl-seen")){ sessionStorage.setItem("sl-seen","1"); ui.tab="train"; ui.wk="qsl"; render() } // unfinished Solo Leveling: open it so Resume is one tap
+
+/* offline: service worker caches the app + fonts/SDK so it opens with no internet */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js?v="+APP_VER,{scope:"./"}).then(()=>navigator.serviceWorker.ready).then(reg=>{
+    // first visit loads before the worker controls the page: hand it everything this page fetched so it's cached too
+    const urls=[location.href.split("#")[0],...performance.getEntriesByType("resource").map(e=>e.name)];
+    (reg.active||navigator.serviceWorker.controller)&&(reg.active||navigator.serviceWorker.controller).postMessage({type:"cache",urls});
+  }).catch(()=>{});
+}
 </script>
 
 <script>
