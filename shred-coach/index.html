@@ -189,7 +189,7 @@ button.sub{background:none;border:0;padding:0;cursor:pointer;text-align:left;fon
   <header class="top">
     <div>
       <div class="brand">Shred<b>Coach</b></div>
-      <button type="button" class="sub" id="hdrSub" data-whatsnew="1" aria-label="App version, tap for what's new">SHRED 2.0</button>
+      <button type="button" class="sub" id="hdrSub" data-whatsnew="1" aria-label="App version, tap for what's new">SHRED 2.0 · App v2.2 · Dec 23</button>
     </div>
     <span class="pill" id="weekPill">Week 1</span>
   </header>
@@ -229,8 +229,11 @@ button.sub{background:none;border:0;padding:0;cursor:pointer;text-align:left;fon
 /* ===================== APP VERSION =====================
    Bump on every pushed change: fixes +0.0.1, features/workouts +0.1. Also add a WHATS_NEW entry (newest first).
    The service worker is registered as sw.js?v=APP_VER and names its cache after it, so phones update cleanly. */
-const APP_VER="2.1";
+const APP_VER="2.2";
 const WHATS_NEW=[
+ {v:"2.2",d:"Dec 23, 2026",items:[
+  "Header reads SHRED 2.0 · App v2.2 · date. SHRED 2.0 is the program name; the app version sits next to it. Tap it for this list.",
+  "Offline re-checked: the app opens with no internet, logs are kept on this phone (and in Firebase's offline cache) and sync when you're back. New version refreshes the offline copy."]},
  {v:"2.1",d:"Dec 23, 2026",items:[
   "New Quick section on the Train tab, next to Abs, Prehab and No equipment (not in the weekly schedule).",
   "Scientific 7-Minute: 12 moves, 30 s on / 10 s off, repeat ×1-3, optional towel door row.",
