@@ -332,6 +332,8 @@ const LESSONS=[
   best:()=>{const b=store.get("pg_best",{});return b.big!=null?`Big Test best ${b.big}%`:(Object.keys(b).length?"Started":"")}},
  {id:"zoology",ico:"🦎",t:"Zoology: Animals",d:"Vertebrates · 5 classes · spelling · big test",open:()=>{location.href="zoology.html"},
   best:()=>{const b=store.get("zo_best",{});return b.big!=null?`Big Test best ${b.big}%`:(Object.keys(b).length?"Started":"")}},
+ {id:"division",ico:"🗺️",t:"Multiply & Divide Map",d:"8 skills · finds the tricky part · long division",open:()=>{location.href="division.html"},
+  best:()=>{const m=store.get("md_map",{}).s||{};const n=Object.values(m).filter(x=>x.r&&x.r.length>=8&&x.r.slice(-8).reduce((a,b)=>a+b,0)>=7).length;return Object.keys(m).length?`${n} of 8 skills`:""}},
 ];
 function goLessons(){show("lessons");
   $("lessonList").innerHTML=LESSONS.map((L,k)=>[L,k]).reverse().map(([L,k])=>{const b=L.best?L.best():"";return `<button class="lesson" data-k="${k}"><div class="lico">${L.ico}</div><div><b>${L.t}</b><span>${L.d}</span>${b?`<div><span class="lbest">${b}</span></div>`:""}</div></button>`}).join("")
