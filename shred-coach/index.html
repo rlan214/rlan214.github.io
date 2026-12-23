@@ -92,6 +92,9 @@ input[type=number],input[type=time],input[type=date],select{background:var(--sun
 .exn{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:700;padding-top:3px;min-width:22px}
 .exh h3{font-size:16px;letter-spacing:.01em;line-height:1.2}
 .finish{width:100%;margin-top:14px;padding:14px;font-size:16px}
+/* stays in reach while scrolling; steps aside once done (no accidental undo), while typing, and while the rest timer is up */
+.finish.primary{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+body.typing .finish.primary,body:has(#timer:not([hidden])) .finish.primary{position:static;box-shadow:none}
 .exh .bench{font-size:13px;font-weight:700;color:var(--accent);margin-top:3px}
 .exh .meta{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:2px}
 .exb{border-top:1px solid var(--line);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
@@ -128,6 +131,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surf
 .timer button{background:color-mix(in srgb,var(--bg) 18%,transparent);color:inherit;border:none;border-radius:999px;padding:6px 11px;font-weight:700;cursor:pointer}
 .banner{border-radius:12px;padding:12px 14px;background:var(--warn-soft);color:var(--warn);font-weight:600;font-size:14px}
 .sync{font-size:12px;color:var(--muted)}
+.sync.bad{color:var(--warn);font-weight:700}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid2>*{min-width:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:12;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;font-weight:600}
@@ -189,7 +193,7 @@ button.sub{background:none;border:0;padding:0;cursor:pointer;text-align:left;fon
   <header class="top">
     <div>
       <div class="brand">Shred<b>Coach</b></div>
-      <button type="button" class="sub" id="hdrSub" data-whatsnew="1" aria-label="App version, tap for what's new">SHRED 2.0 · App v2.2 · Dec 23</button>
+      <button type="button" class="sub" id="hdrSub" data-whatsnew="1" aria-label="App version, tap for what's new">SHRED 2.0 · App v2.3 · Dec 23</button>
     </div>
     <span class="pill" id="weekPill">Week 1</span>
   </header>
@@ -202,7 +206,7 @@ button.sub{background:none;border:0;padding:0;cursor:pointer;text-align:left;fon
   <button id="tStop" type="button">Done</button>
 </div>
 <div class="toast" id="toast" hidden></div>
-<div class="offl" id="offl" hidden>Offline: saved on this phone, will sync</div>
+<div class="offl" id="offl" hidden>Offline: saved on this phone</div>
 <div class="qt" id="qt" hidden role="dialog" aria-label="Interval timer">
   <div class="qtTop"><span class="qtName" id="qtName"></span><button type="button" id="qtX" aria-label="Stop timer">✕</button></div>
   <div class="qtCtr" id="qtCtr"></div>
@@ -229,8 +233,14 @@ button.sub{background:none;border:0;padding:0;cursor:pointer;text-align:left;fon
 /* ===================== APP VERSION =====================
    Bump on every pushed change: fixes +0.0.1, features/workouts +0.1. Also add a WHATS_NEW entry (newest first).
    The service worker is registered as sw.js?v=APP_VER and names its cache after it, so phones update cleanly. */
-const APP_VER="2.2";
+const APP_VER="2.3";
 const WHATS_NEW=[
+ {v:"2.3",d:"Dec 23, 2026",items:[
+  "Finish workout ✓ stays at the bottom of the screen while you scroll. It moves out of the way for the rest timer and once you're done.",
+  "New cloud backup, off until you turn it on: Guide → Backups. It uses a private code, so save the code in LastPass.",
+  "Logs merge by date. Sets you log with no signal are never replaced by an older cloud copy.",
+  "Train and Today show whether your logs are only on this phone or synced, and when.",
+  "Import backup now merges by date instead of replacing an exercise's history."]},
  {v:"2.2",d:"Dec 23, 2026",items:[
   "Header reads SHRED 2.0 · App v2.2 · date. SHRED 2.0 is the program name; the app version sits next to it. Tap it for this list.",
   "Offline re-checked: the app opens with no internet, logs are kept on this phone (and in Firebase's offline cache) and sync when you're back. New version refreshes the offline copy."]},
@@ -1044,57 +1054,112 @@ const SUPPS = [
 ];
 
 /* ===================== STORAGE: per-user db + local cache ===================== */
-const S = {data:{},col:null,timers:{},status:"local",dl:null};
+const S = {data:{},dl:null};
 try{ S.data = JSON.parse(localStorage.getItem("shredcoach")||"{}")||{} }catch(e){ S.data={} }
 function saveLocal(){ try{ localStorage.setItem("shredcoach",JSON.stringify(S.data)) }catch(e){} }
 function get(id,def){ return S.data[id] ? JSON.parse(JSON.stringify(S.data[id])) : (def===undefined?{}:def) }
 function put(id,obj){
   S.data[id]=obj; saveLocal();
-  if(!S.col) return;
-  clearTimeout(S.timers[id]);
-  S.timers[id]=setTimeout(()=>{ delete S.timers[id]; S.col.doc(id).set(obj).catch(()=>{}) },500);
+  if(LOCAL_ONLY(id)) return;
+  SY.t[id]=Date.now(); saveSY(); syncSoon();
 }
-/* Firebase sync — same project as the Daily Checklist (landingin-checklist).
-   All logs live in one Firestore doc: checklist/shredcoach, one field per record. */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCmVHfSBVSHiZseVrhADcZVptZF8mU_m2Q",
-  authDomain: "landingin-checklist.firebaseapp.com",
-  projectId: "landingin-checklist",
-  storageBucket: "landingin-checklist.firebasestorage.app",
-  messagingSenderId: "1087028508983",
-  appId: "1:1087028508983:web:c6af5299b886dcc353c2b2"
-};
-const FB_VER = "10.12.2";
-const SYNC_OFF = true; // cloud sync turned off — set to false to turn it back on
-if (SYNC_OFF) S.status = "local";
-(async()=>{
-  if (SYNC_OFF) return;
-  try{
-    const {initializeApp} = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
-    const au = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`);
-    const fs = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
-    const app = initializeApp(FIREBASE_CONFIG, "shredcoach");
-    await au.signInAnonymously(au.getAuth(app));
-    // persistent IndexedDB cache so offline writes survive the app closing (localStorage mirror is in put())
-    let db; try{ db = fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})}) }catch(e){ db = fs.getFirestore(app) }
-    const ref = fs.doc(db, "checklist", "shredcoach");
-    let first = true;
-    fs.onSnapshot(ref, snap=>{
-      if(!snap.exists()){
-        if(first){ first=false; fs.setDoc(ref, S.data).catch(e=>syncFail(e)) }
-      } else {
-        first=false;
-        const d = snap.data();
-        Object.keys(d).forEach(id=>{ if(!S.timers[id]) S.data[id]=JSON.parse(JSON.stringify(d[id])) });
-        // push anything this device has that the cloud doesn't yet
-        Object.keys(S.data).forEach(id=>{ if(!(id in d)) fs.setDoc(ref,{[id]:S.data[id]},{merge:true}).catch(e=>syncFail(e)) });
-      }
-      S.col = {doc:id=>({set:obj=>fs.setDoc(ref,{[id]:obj},{merge:true})})};
-      S.status="synced"; saveLocal(); render(true);
-    }, e=>syncFail(e));
-  }catch(e){ syncFail(e) }
-})();
-function syncFail(e){ S.status="offline"; S.err=(e&&(e.code||e.message))||""; try{ render(true) }catch(_){} }
+/* ===================== CLOUD BACKUP (opt-in, off until turned on in Guide → Backups) =====================
+   Phone first: every log is saved to localStorage right away. When online, sync() merges this phone with the cloud copy.
+   - One Firestore document per person: shred/<private code>. The code is random, made on the phone, and is NOT in this public repo.
+     The Firebase rules allow opening a document only by its exact code (no listing), so the code works like a password.
+   - Plain REST, no Firebase SDK. All records go up as one JSON string because Firestore rejects nested arrays (sets are [[weight,reps],…]).
+   - merge3() is a three-way merge (last synced copy / this phone / cloud), by date inside history lists, so sets logged offline are never overwritten.
+   - slrun (unfinished Solo Leveling run) stays on the phone. */
+const FB_KEY="AIzaSyCmVHfSBVSHiZseVrhADcZVptZF8mU_m2Q", FB_DOCS="https://firestore.googleapis.com/v1/projects/landingin-checklist/databases/(default)/documents/shred/";
+const LOCAL_ONLY=id=>id==="slrun";
+let SY={}; try{ SY=JSON.parse(localStorage.getItem("shredcoach_sync")||"{}")||{} }catch(e){ SY={} }
+SY.t=SY.t||{}; SY.base=SY.base||{};
+let syBusy=false, syAgain=false, syTimer=0, syTok=null, syState=SY.on?"wait":"off", syErr="";
+function saveSY(){ try{ localStorage.setItem("shredcoach_sync",JSON.stringify(SY)) }catch(e){} }
+const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+function same(a,b){ if(a===b) return true; if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b)) return false; const k=Object.keys(a); return k.length===Object.keys(b).length&&k.every(x=>x in b&&same(a[x],b[x])) }
+const isObj=x=>!!x&&typeof x==="object", blank=x=>x===undefined||x===null||x==="";
+const dated=x=>Array.isArray(x)&&x.every(e=>isObj(e)&&e.d);
+/* b = last synced, l = this phone, r = cloud. Both sides changed the same value: keep the filled-in one, else the newer record. */
+function merge3(b,l,r,localNewer){
+  if(same(l,r)) return clone(l);
+  if(b!==undefined&&same(r,b)) return clone(l);
+  if(b!==undefined&&same(l,b)) return clone(r);
+  if(Array.isArray(l)&&Array.isArray(r)){
+    if(dated(l)&&dated(r)){ const M=a=>Object.fromEntries((dated(a)?a:[]).map(e=>[e.d,e])); const m=merge3(Array.isArray(b)?M(b):undefined,M(l),M(r),localNewer); return Object.keys(m).sort().map(k=>m[k]) }
+    const n=Math.max(l.length,r.length), o=[]; for(let i=0;i<n;i++) o.push(merge3(Array.isArray(b)?b[i]:undefined,l[i],r[i],localNewer)); while(o.length&&o[o.length-1]===undefined) o.pop(); return o.map(x=>x===undefined?null:x) }
+  if(isObj(l)&&isObj(r)&&!Array.isArray(l)&&!Array.isArray(r)){
+    const B=isObj(b)&&!Array.isArray(b)?b:{}, o={}; new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{ const v=merge3(B[k],l[k],r[k],localNewer); if(v!==undefined) o[k]=v }); return o }
+  if(blank(l)&&!blank(r)) return clone(r);
+  if(blank(r)&&!blank(l)) return clone(l);
+  return clone(localNewer?l:r);
+}
+async function syToken(){
+  if(syTok&&syTok.exp>Date.now()+60000) return syTok.id;
+  const go=async(u,o)=>{ const r=await fetch(u,o); if(!r.ok){ const e=new Error("sign-in "+r.status); e.status=r.status; throw e } return r.json() };
+  let j=null;
+  if(SY.rt){ try{ j=await go("https://securetoken.googleapis.com/v1/token?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(SY.rt)}); j={idToken:j.id_token,refreshToken:j.refresh_token,expiresIn:j.expires_in} }catch(e){ if(!e.status||e.status>=500) throw e } }
+  if(!j) j=await go("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+FB_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
+  syTok={id:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000}; SY.rt=j.refreshToken; saveSY(); return syTok.id;
+}
+async function syOnce(mustExist){
+  const h={Authorization:"Bearer "+await syToken(),"Content-Type":"application/json"}, url=FB_DOCS+SY.code;
+  const g=await fetch(url,{headers:h,cache:"no-store"}); let R={d:{},t:{}}, up=null;
+  if(g.ok){ const j=await g.json(); up=j.updateTime; R=JSON.parse(j.fields.j.stringValue) }
+  else if(g.status===404){ if(mustExist) throw Object.assign(new Error("No backup found for that code"),{user:1}); }
+  else throw Object.assign(new Error("cloud "+g.status),{status:g.status});
+  const L=clone(S.data), T=Object.assign({},SY.t), M={}, MT={};
+  new Set([...Object.keys(L),...Object.keys(R.d)]).forEach(id=>{ if(LOCAL_ONLY(id)) return;
+    const lt=T[id]||0, rt=R.t[id]||0;
+    M[id]= !(id in L)? clone(R.d[id]) : !(id in R.d)? L[id] : merge3(SY.base[id],L[id],R.d[id],lt>=rt);   // a record missing on this phone is restored, never treated as deleted
+    MT[id]=Math.max(lt,rt) });
+  if(!up||!same(M,R.d)){
+    const body=JSON.stringify({d:M,t:MT}); if(body.length>950000) throw Object.assign(new Error("Backup is too big for the cloud. Use Export backup."),{user:1});
+    const w=await fetch(url+"?"+(up?"currentDocument.updateTime="+encodeURIComponent(up):"currentDocument.exists=false"),{method:"PATCH",headers:h,body:JSON.stringify({fields:{j:{stringValue:body}}})});
+    if(!w.ok){ const t=await w.text(); if(w.status===409||/FAILED_PRECONDITION|ABORTED/.test(t)) return false; throw Object.assign(new Error("cloud "+w.status),{status:w.status}) }
+  }
+  // anything typed while we were talking to the cloud stays on top
+  let late=false; Object.keys(M).forEach(id=>{ const cur=S.data[id]; if(cur===undefined||same(cur,L[id])) S.data[id]=clone(M[id]); else { late=true; S.data[id]=merge3(L[id],cur,M[id],true) } });
+  SY.base=M; SY.t=Object.assign(MT,Object.fromEntries(Object.entries(SY.t).filter(([k,v])=>v>(MT[k]||0)))); SY.last=Date.now(); saveLocal(); saveSY(); if(late) syAgain=true; return true;
+}
+async function sync(mustExist){
+  if(!SY.on||!SY.code) return false; clearTimeout(syTimer);
+  if(syBusy){ syAgain=true; return false }
+  if(navigator.onLine===false){ syState="offline"; syPaint(); return false }
+  syBusy=true; syAgain=false; syState="busy"; syPaint(); let ok=false; const before=JSON.stringify(S.data);
+  try{ for(let i=0;i<5&&!ok;i++) ok=await syOnce(mustExist); if(!ok) throw new Error("busy, will try again"); syState="ok"; syErr="" }
+  catch(e){ if(e.status===401) syTok=null; syState=e.status||e.user?"err":"offline"; syErr=e.status===403?"Firebase rules aren't published yet":e.status===429?"daily free limit reached":e.message||""; if(!e.status&&!e.user&&navigator.onLine!==false) syErr="can't reach the cloud" }
+  syBusy=false; if(ok&&JSON.stringify(S.data)!==before) render(true); syPaint();
+  if(ok&&syAgain) syncSoon(); return ok;
+}
+function syncSoon(){ if(!SY.on) return; if(syState!=="err"){ syState="wait"; syPaint() } clearTimeout(syTimer); syTimer=setTimeout(()=>sync(),1500) }
+function syText(){ const tm=SY.last?new Date(SY.last).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+  return syState==="off"?"Saved on this phone only · cloud backup is off":syState==="ok"?"Saved on this phone · synced "+tm:syState==="offline"?"Saved on this phone · will sync when it can"+(tm?" · last "+tm:""):syState==="err"?"Saved on this phone · cloud backup problem: "+syErr:"Saved on this phone · syncing…" }
+function syPaint(){ document.querySelectorAll(".sync").forEach(e=>{ e.textContent=syText(); e.classList.toggle("bad",syState==="err") }); const o=document.querySelector("#offl"); if(o) o.textContent=SY.on?"Offline: saved on this phone, will sync":"Offline: saved on this phone" }
+function newCode(){ const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789", out=[]; while(out.length<24){ const v=crypto.getRandomValues(new Uint8Array(1))[0]; if(v<A.length*8) out.push(A[v%A.length]) } return out.join("") }
+const showCode=c=>c.match(/.{1,4}/g).join("-");
+function syCard(){ return `<div class="card stack" id="syCard"><div class="label">Cloud backup</div>
+  <p class="sync${syState==="err"?" bad":""}">${esc(syText())}</p>
+  ${SY.on?`<p class="small">Your private code. Save it in LastPass now: it's the only way to get these logs onto a new phone. Don't share it.</p>
+    <div class="mono" style="font-weight:700;word-break:break-all">${showCode(SY.code)}</div>
+    <div class="row"><button type="button" class="btn sm primary" data-sy="copy">Copy code</button><button type="button" class="btn sm" data-sy="now">Sync now</button><button type="button" class="btn sm ghost" data-sy="off">Turn off</button></div>`
+   :`<p class="small">Keeps a copy of your logs online, so a lost phone doesn't lose them. Logging still works with no signal.</p>
+    <div class="row"><button type="button" class="btn sm primary" data-sy="on">Turn on cloud backup</button></div>
+    <label class="label" for="syIn">Already have a code? (new phone)</label>
+    <div class="row"><input id="syIn" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCD-EFGH-…" style="flex:1;min-width:0"><button type="button" class="btn sm" data-sy="join">Connect</button></div>`}</div>` }
+async function syAct(a){
+  if(a==="copy"){ try{ await navigator.clipboard.writeText(showCode(SY.code)); toast("Code copied. Paste it into LastPass") }catch(e){ toast("Couldn't copy. Write it down instead") } return }
+  if(a==="now"){ toast(await sync()?"Synced":syText()); return }
+  if(a==="off"){ SY.on=false; syState="off"; clearTimeout(syTimer); saveSY(); render(); syPaint(); toast("Cloud backup off. Logs stay on this phone"); return }
+  if(a==="on"){ SY.code=SY.code||newCode(); SY.on=true; syState="wait"; saveSY(); render(); const ok=await sync(); render(); toast(ok?"Cloud backup is on. Save your code":syText()); return }
+  if(a==="join"){ const c=$("#syIn").value.toUpperCase().replace(/[^A-Z0-9]/g,""); if(c.length!==24){ toast("That code should have 24 letters and numbers"); return }
+    const old={code:SY.code,base:SY.base}; SY.code=c; if(c!==old.code) SY.base={}; SY.on=true; syState="wait"; const ok=await sync(true);
+    if(!ok){ const m=syErr||"Couldn't connect. Try again online"; SY.on=false; SY.code=old.code; SY.base=old.base; syState="off"; syErr=""; saveSY(); syPaint(); toast(m); return }
+    render(); toast("Connected. Your logs are here"); }
+}
+addEventListener("online",()=>sync()); addEventListener("offline",()=>{ if(SY.on){ syState="offline"; syPaint() } });
+document.addEventListener("visibilitychange",()=>sync());
+if(SY.on) setTimeout(()=>sync(),300);
 
 /* ===================== HELPERS ===================== */
 const $ = s=>document.querySelector(s);
@@ -1357,7 +1422,7 @@ function viewToday(){
   <div class="stack">${SUPPS.filter(x=>x.k!=="zinc").map(x=>ck(x.k,x.t,x.s)).join("")}</div>
 
   ${isToday?`<h2>Today's timing</h2>${timelineCard()}`:""}
-  <p class="sync" style="margin-top:20px">${S.status==="local"?"Saved on this device only (sync off)":S.status==="synced"?"Synced · shows up on all your devices":S.status==="offline"?"Offline — saved on this device, will sync when back"+(S.err?" ("+esc(S.err)+")":""):"Connecting…"}</p>`;
+  <p class="sync" style="margin-top:20px">${esc(syText())}</p>`;
 }
 
 function weighTrend(){
@@ -1416,7 +1481,8 @@ function viewTrain(){
   ${onLine}
   <div class="seg">${seg}</div>
   ${viewQuick()}
-  ${more}`;
+  ${more}
+  <p class="sync" style="margin-top:16px">${esc(syText())}</p>`;
   const w=workout(wk);
   let wu="";
   if(!EXTRA[wk]){
@@ -1460,7 +1526,8 @@ function viewTrain(){
   </div>
   ${locked?"":(()=>{ const ck=(EXTRA[wk]?"x_":"w_")+wk, done=!!((get("day-"+TODAY).c||{})[ck]); return `<button type="button" class="btn ${done?"ghost":"primary"} finish" data-finish="${wk}">${done?"Done today ✓ · tap to undo":"Finish workout ✓"}</button>` })()}
   ${isPl?"":`<p class="small muted" style="margin-top:16px">Push every set to 1-3 reps short of failure with clean form. First couple of weeks, just find your weights.</p>`}
-  ${more}`;
+  ${more}
+  <p class="sync" style="margin-top:16px">${esc(syText())}</p>`;
 }
 
 function exCard(wk,e,i){
@@ -1591,14 +1658,15 @@ function viewGuide(){
   </div>
 
   <h2>Backups</h2>
-  <div class="card stack">
-    <p class="small">Your logs sync across your devices automatically. For an extra copy you keep yourself:</p>
+  ${syCard()}
+  <div class="card stack" style="margin-top:10px">
+    <p class="small">For an extra copy you keep yourself:</p>
     <div class="row">
       <button type="button" class="btn sm primary" id="exportBtn">Export backup (.json)</button>
       <button type="button" class="btn sm" id="copyBtn">Copy backup text</button>
       <button type="button" class="btn sm ghost" id="importBtn">Import backup</button>
     </div>
-    <p class="small muted">Import merges into what's here. Keep the file in iCloud Drive or wherever you like.</p>
+    <p class="small muted">Import merges by date into what's here. Keep the file in iCloud Drive or wherever you like.</p>
   </div>
 
   <h2>Training rules</h2>
@@ -1684,13 +1752,14 @@ document.addEventListener("click",async ev=>{
   if(t.dataset.dbmode!==undefined){ const s=get("settings"); s.dbMode=!settings().dbMode; put("settings",s); render(); toast(s.dbMode?"Barbell → dumbbell swaps on":"Barbell lifts back on"); return }
   if(t.dataset.gear){ const s=get("settings"); s.gear=Object.assign({},s.gear||{}); s.gear[t.dataset.gear]= gear()[t.dataset.gear]===false; put("settings",s); render(); return }
   if(t.dataset.timer){ startTimer(+t.dataset.timer); return }
+  if(t.dataset.sy){ syAct(t.dataset.sy); return }
   if(t.id==="exportBtn"){ try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(S.data,null,1)],{type:"application/json"})); a.download="shred-coach-backup-"+TODAY+".json"; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000); toast("Backup saved") }catch(e){ toast("Couldn't save the file here — use Copy backup text") } return }
   if(t.id==="copyBtn"){ const txt=JSON.stringify(S.data); try{ await navigator.clipboard.writeText(txt); toast("Backup copied — paste it into Notes or a file") }catch(e){ toast("Clipboard blocked here") } return }
   if(t.id==="importBtn"){ $("#importFile").click(); return }
 });
 $("#importFile").addEventListener("change",async ev=>{
   const f=ev.target.files[0]; if(!f) return;
-  try{ const obj=JSON.parse(await f.text()); let n=0; Object.keys(obj).forEach(k=>{ if(/^(day-|ex-|q-|sl|settings$)/.test(k)){ put(k,obj[k]); n++ } }); toast("Imported "+n+" records"); render() }catch(e){ toast("That file isn't a Shred Coach backup") }
+  try{ const obj=JSON.parse(await f.text()); let n=0; Object.keys(obj).forEach(k=>{ if(/^(day-|ex-|q-|sl|settings$)/.test(k)){ put(k,S.data[k]?merge3(undefined,S.data[k],obj[k],false):obj[k]); n++ } }); toast("Imported "+n+" records"); render() }catch(e){ toast("That file isn't a Shred Coach backup") }
   ev.target.value="";
 });
 document.addEventListener("input",ev=>{

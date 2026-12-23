@@ -12,5 +12,6 @@ How, in this codebase:
 - The service worker cache name follows automatically: `index.html` registers `sw.js?v=<APP_VER>` and `sw.js` names its cache `shred-coach-v<version>`. Bumping `APP_VER` is what updates the cache name. Don't hard-code a version in `sw.js`.
 
 ## Don't break
-- Logs live in localStorage key `shredcoach` (mirrored by `put()`), optionally synced to Firestore (`SYNC_OFF` flag). Never rename existing record keys (`day-*`, `ex-*`, `q-*`, `slrun`, `settings`).
+- Logs live in localStorage key `shredcoach` (written by `put()`). Cloud backup is opt-in per phone (Guide → Backups): state in `shredcoach_sync`, one Firestore doc `shred/<private code>`, plain REST, whole backup stored as one JSON string (Firestore rejects nested arrays). Never put a real code in this public repo, never add a list permission to the rules, and keep `merge3()` as the only way cloud data reaches `S.data`.
+- Never rename existing record keys (`day-*`, `ex-*`, `q-*`, `slrun`, `settings`).
 - Offline use: any new local file the page loads must be added to `PRECACHE` in `sw.js`.
